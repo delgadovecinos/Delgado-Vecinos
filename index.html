@@ -140,6 +140,7 @@ footer{max-width:1240px;margin:auto;padding:0 16px 40px;color:var(--mut);font-si
   <div class="bar"><h2>Decisiones</h2></div>
   <p class="lead">Temas que el consorcio tiene que decidir votando. Tocá "Votar en el formulario" para votar (un formulario por departamento, una opción por pregunta). Gana la mayoría de los que votan; si hay empate, se desempata según el porcentaje de expensas de cada unidad. Acá se ve cómo votó cada depto.</p>
   <div class="cards" id="l-Decisiones"></div>
+  <div id="l-votos"></div>
 </section>
 
 <section class="v" id="v-reuniones">
@@ -175,10 +176,9 @@ footer{max-width:1240px;margin:auto;padding:0 16px 40px;color:var(--mut);font-si
 
 <section class="v" id="v-seguro">
   <div class="bar"><h2>Seguro del edificio</h2><button class="wa" data-f="voto">Enviar el voto de mi depto</button></div>
-  <p class="lead">Qué cubre el seguro del edificio, cuánto cuesta y cuándo vence. Arriba están las votaciones abiertas sobre el seguro. Abajo, si seguimos con el mismo o cambiamos: vota el representante de cada depto (un voto por depto) con el botón verde, y todos ven cómo votó cada uno.</p>
+  <p class="lead">Qué cubre el seguro del edificio, cuánto cuesta y cuándo vence. La votación sobre la cobertura de cristales está en Decisiones. Acá también se vota si seguimos con el mismo o cambiamos: vota el representante de cada depto (un voto por depto) con el botón verde, y todos ven cómo votó cada uno.</p>
   <div class="grid">
     <div>
-      <div class="cards one" id="l-dec-seguro" style="margin-bottom:20px"></div>
       <div class="info" id="i-Seguro"></div>
       <h3 style="font-size:23px;margin:0 0 10px">Otras cotizaciones</h3>
       <div class="cards one" id="l-Cotizaciones seguro"></div>
@@ -286,15 +286,14 @@ function renderAll(){
   put('l-Formularios',(D.Formularios||[]).map(r=>card(r.Formulario,r['Última actualización']?'Actualizado: '+fmt(r['Última actualización']):'',[],[['',r['Para qué sirve / cómo se completa']],['Link',r.Link]])).join('')||empty('Todavía no hay formularios cargados.'));
 
   /* decisiones */
-  const votesHTML=tema=>{const vs=(D.Votos||[]).filter(v=>String(v['Tema (igual que en Decisiones)']).trim().toLowerCase()===String(tema).trim().toLowerCase()&&v.Voto);
-    if(!vs.length)return '<p class="em">Todavía no hay votos cargados.</p>';
-    const by={};vs.forEach(v=>{(by[v.Voto]=by[v.Voto]||[]).push(v)});
-    const opts=Object.entries(by).sort((a,b)=>b[1].length-a[1].length);
-    return `<p><b>Votaron ${vs.length} de 12 deptos</b></p>`+opts.map(([o,l],i)=>`<div class="vbar s${Math.min(i,2)}"><div><span>${esc(o)}</span><span>${l.length}</span></div><span class="t"><i style="width:${Math.round(l.length*100/vs.length)}%"></i></span><p class="em" style="font-size:14px">${l.map(v=>esc(v.Depto)+(v.Comentario?' ('+esc(v.Comentario)+')':'')).join(', ')}</p></div>`).join('')};
-  const dc=r=>`<article class="card"><div class="ch"><h3>${esc(r.Tema)}</h3>${[r.Estado,r['Sección']].filter(Boolean).map(t=>`<span class="tag ${/abierta/i.test(t)?'wa2':/cerrada|decidid/i.test(t)?'ok':''}">${esc(t)}</span>`).join('')}</div>${r.Cierra?`<p class="sub">Cierra el ${esc(fmt(r.Cierra))}</p>`:''}<p>${esc(r.Pregunta)}</p>${r.Opciones?`<p><b>Opciones:</b>\n${esc(r.Opciones)}</p>`:''}${r.Resultado?`<p><b>Resultado:</b> ${esc(r.Resultado)}</p>`:''}${votesHTML(r.Tema)}<div class="acts">${/^https:\/\//.test(r['Link para votar'])&&!/cerrada|decidid/i.test(r.Estado)?`<a class="btn pri sm" href="${esc(r['Link para votar'])}" target="_blank" rel="noopener">Votar en el formulario</a>`:''}${/abierta/i.test(r.Estado)?`<button class="sm wa" data-g="${esc('Para votar: '+r.Tema+(r.Cierra?' (cierra el '+fmt(r.Cierra)+')':'')+'.\n'+r.Pregunta+'\nVotá acá: '+(r['Link para votar']||'')+'\nUn formulario por depto.')}">Avisar al grupo</button>`:''}</div></article>`;
+  const votesHTML=()=>{const vs=(D.Votos||[]).filter(v=>v.Voto);if(!vs.length)return '';
+    const qk=Object.keys(vs[0]).find(k=>k.startsWith('Pregunta'))||'Pregunta';const qs={};vs.forEach(v=>{(qs[v[qk]||'General']=qs[v[qk]||'General']||[]).push(v)});
+    return Object.entries(qs).map(([q,l])=>{const by={};l.forEach(v=>{(by[v.Voto]=by[v.Voto]||[]).push(v)});
+      return `<article class="card"><div class="ch"><h3>${esc(q)}</h3><span class="tag">Votaron ${new Set(l.map(v=>v.Depto)).size} de 12</span></div>`+Object.entries(by).sort((a,b)=>b[1].length-a[1].length).map(([o,x],i)=>`<div class="vbar s${Math.min(i,2)}"><div><span>${esc(o)}</span><span>${x.length}</span></div><span class="t"><i style="width:${Math.round(x.length*100/l.length)}%"></i></span><p class="em" style="font-size:14px">${x.map(v=>esc(v.Depto)+(v.Comentario?' ('+esc(v.Comentario)+')':'')).join(', ')}</p></div>`).join('')+'</article>'}).join('')};
+  const dc=r=>`<article class="card"><div class="ch"><h3>${esc(r.Tema)}</h3>${[r.Estado,r['Sección']].filter(Boolean).map(t=>`<span class="tag ${/abierta/i.test(t)?'wa2':/cerrada|decidid/i.test(t)?'ok':''}">${esc(t)}</span>`).join('')}</div>${r.Cierra?`<p class="sub">Cierra el ${esc(fmt(r.Cierra))}</p>`:''}<p>${esc(r.Pregunta)}</p>${r.Opciones?`<p><b>Opciones:</b>\n${esc(r.Opciones)}</p>`:''}${r.Resultado?`<p><b>Resultado:</b> ${esc(r.Resultado)}</p>`:''}<div class="acts">${/^https:\/\//.test(r['Link para votar'])&&!/cerrada|decidid/i.test(r.Estado)?`<a class="btn pri sm" href="${esc(r['Link para votar'])}" target="_blank" rel="noopener">Votar en el formulario</a>`:''}${/abierta/i.test(r.Estado)?`<button class="sm wa" data-g="${esc('Para votar: '+r.Tema+(r.Cierra?' (cierra el '+fmt(r.Cierra)+')':'')+'.\n'+r.Pregunta+'\nVotá acá: '+(r['Link para votar']||'')+'\nUn formulario por depto.')}">Avisar al grupo</button>`:''}</div></article>`;
   const decs=(D.Decisiones||[]).slice().sort((a,b)=>(/abierta/i.test(b.Estado)-/abierta/i.test(a.Estado))||sortD(a,b,'Cierra'));
   put('l-Decisiones',decs.map(dc).join('')||empty('No hay temas para decidir.'));
-  put('l-dec-seguro',decs.filter(r=>/seguro/i.test(r['Sección'])).map(dc).join(''));
+  const vh=votesHTML();put('l-votos',vh?'<h3 style="font-size:23px;margin:22px 0 10px">Cómo votó cada depto</h3><div class="cards">'+vh+'</div>':'');
 
   /* seguro */
   put('i-Seguro',dl('Seguro actual',info('Seguro')));
