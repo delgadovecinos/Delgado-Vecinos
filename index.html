@@ -126,7 +126,7 @@ footer{max-width:1240px;margin:auto;padding:0 16px 40px;color:var(--mut);font-si
 
 <section class="v" id="v-llaves">
   <div class="bar"><h2>Llaves y accesos</h2><button class="wa" data-f="llave">Pedir llave o acceso</button></div>
-  <p class="lead">Las llaves y accesos los administran <b>Miguel (5A) y Facundo (1B)</b>. Para pedir una llave, una copia, el control de la cochera o permiso de entrada para una visita, un trabajador o una mudanza, tocá el botón verde y contá qué necesitás y para cuándo.</p>
+  <p class="lead">Las llaves y accesos los administran <b>Miguel (6A) y Facundo (1B)</b>. Para pedir una llave, una copia, el control de la cochera o permiso de entrada para una visita, un trabajador o una mudanza, tocá el botón verde y contá qué necesitás y para cuándo.</p>
   <h3 style="font-size:23px;margin:0 0 10px">Llaves por departamento</h3>
   <div class="stat" id="kstat"></div>
   <div class="scroll"><table class="kt" id="ktab"></table></div>
@@ -193,7 +193,7 @@ footer{max-width:1240px;margin:auto;padding:0 16px 40px;color:var(--mut);font-si
   </div>
 </section>
 </main>
-<footer>Los datos los actualizan Mabel (1A), Facundo (1B) y Miguel (5A). <a id="adm" href="#">Planilla de datos</a> (solo para administradores).</footer>
+<footer>Los datos los actualizan Mabel (1A), Facundo (1B) y Miguel (6A). <a id="adm" href="#">Planilla de datos</a> (solo para administradores).</footer>
 
 <div class="ov" id="ov"><form class="dlg" id="frm" novalidate></form></div>
 
@@ -228,7 +228,7 @@ const infoVal=(sec,start)=>(D.Info||[]).find(r=>r['Sección']===sec&&r.Dato.star
 const num=s=>String(s||'').replace(/\D/g,'');
 const wa=(n,text)=>'https://wa.me/'+(n?num(n):'')+'?text='+encodeURIComponent(text);
 const go=url=>{const a=document.createElement('a');a.href=url;a.target='_blank';a.rel='noopener';document.body.appendChild(a);a.click();a.remove()};
-const ADM=()=>[['Mabel (1A)',infoVal('Contacto','WhatsApp de Mabel')],['Facundo (1B)',infoVal('Contacto','WhatsApp de Facundo')],['Miguel (5A)',infoVal('Contacto','WhatsApp de Miguel')]];
+const ADM=()=>[['Mabel (1A)',infoVal('Contacto','WhatsApp de Mabel')],['Facundo (1B)',infoVal('Contacto','WhatsApp de Facundo')],['Miguel (6A)',infoVal('Contacto','WhatsApp de Miguel')]];
 const fmt=s=>{const i=toISO(s);if(!i)return s;const [y,m,d]=i.split('-');return d+'/'+m+'/'+y};
 
 /* ---------- vistas ---------- */
