@@ -240,6 +240,7 @@ const put=(id,html)=>{const el=document.getElementById(id);if(el)el.innerHTML=ht
 const dl=(title,rows)=>`<h3>${esc(title)}</h3>${rows.length?`<dl>${rows.map(r=>`<dt>${esc(r.Dato)}</dt><dd>${esc(r.Valor)}</dd>`).join('')}</dl>`:'<p class="em">Todavía no se cargó esta información.</p>'}`;
 const sortD=(a,b,k)=>toISO(b[k]).localeCompare(toISO(a[k]));
 
+const people=(r,pre)=>Object.keys(r).filter(k=>k.startsWith(pre)).map(k=>r[k]).filter(Boolean);
 function renderAll(){
   {const g=infoVal('Contacto','Link de invitación');const a=$('#grp');if(/^https:\/\/chat\.whatsapp\.com\//.test(g)){a.href=g;a.hidden=false}else a.hidden=true}
   /* departamentos */
@@ -248,7 +249,7 @@ function renderAll(){
   const win=u=>`<a class="win${has(u)?' lit':''}" href="#u-${u}"><b>${u}</b><small>${has(u)?'registrado':'libre'}</small></a>`;
   $('#bld').innerHTML=`<div class="tw"><div class="nm">Torre A</div>${[7,6,5,4,3,2,1].map(n=>win(n+'A')).join('')}</div><div class="tw b"><div class="nm">Torre B</div>${[5,4,3,2,1].map(n=>win(n+'B')).join('')}</div>`;
   $('#vstat').innerHTML=`<div><b>${ORDER.filter(has).length} de 12</b>departamentos registrados</div>`;
-  $('#units').innerHTML=ORDER.map(u=>{const r=by[u];return `<div class="unit" id="u-${u}"><b>${u}</b><div>${has(u)?`<strong>${esc(r.Representante)}</strong> <span class="em">· representante</span>${r['Quiénes viven']?`<br><span class="em">Viven: ${esc(r['Quiénes viven'])}</span>`:''}`:'<span class="em">Sin representante todavía</span>'}</div></div>`}).join('');
+  $('#units').innerHTML=ORDER.map(u=>{const r=by[u];return `<div class="unit" id="u-${u}"><b>${u}</b><div>${has(u)?`<strong>${esc(r.Representante)}</strong> <span class="em">· representante</span>${people(r,'Vive').length?`<br><span class="em">Viven: ${people(r,'Vive').map(esc).join(', ')}</span>`:''}${people(r,'Visita').length?`<br><span class="em">Visitas frecuentes: ${people(r,'Visita').map(esc).join(', ')}</span>`:''}`:'<span class="em">Sin representante todavía</span>'}</div></div>`}).join('');
 
   /* parrilla */
   put('i-Parrilla',dl('Info de la parrilla',info('Parrilla')));
@@ -306,13 +307,13 @@ function renderAll(){
 const U={k:'depto',l:'Tu depto',t:'select',o:ORDER,req:1};
 const N={k:'nombre',l:'Tu nombre',req:1};
 const FORMS={
-  registro:{t:'Registrar mi depto',f:[U,{k:'rep',l:'Representante (nombre y apellido)',req:1},{k:'tel',l:'Teléfono'},{k:'viven',l:'Quiénes viven en el depto',t:'textarea'}],
-    msg:o=>`Hola, quiero registrar el depto ${o.depto} en el portal.\nRepresentante: ${o.rep}\nTeléfono: ${o.tel}\nViven: ${o.viven}`},
+  registro:{t:'Registrar mi depto',f:[U,{k:'rep',l:'Representante (nombre y apellido)',req:1},{k:'tel',l:'Teléfono'},{k:'v1',l:'Vive en el depto (persona 1)'},{k:'v2',l:'Persona 2'},{k:'v3',l:'Persona 3'},{k:'v4',l:'Persona 4'},{k:'v5',l:'Persona 5'},{k:'s1',l:'Visita frecuente 1 (familiar, cuidador/a, personal de limpieza, etc.)'},{k:'s2',l:'Visita frecuente 2'},{k:'s3',l:'Visita frecuente 3'}],
+    msg:o=>{const v=['v1','v2','v3','v4','v5'].map(k=>o[k]).filter(Boolean),s=['s1','s2','s3'].map(k=>o[k]).filter(Boolean);return `Hola, quiero registrar el depto ${o.depto} en el portal.\nRepresentante: ${o.rep}${o.tel?'\nTeléfono: '+o.tel:''}${v.length?'\nViven:\n'+v.map(x=>'- '+x).join('\n'):''}${s.length?'\nVisitas frecuentes:\n'+s.map(x=>'- '+x).join('\n'):''}`}},
   reserva:{t:'Pedir reserva de parrilla',f:[{k:'fecha',l:'Fecha',t:'date',req:1},{k:'turno',l:'Turno',t:'select',o:['Mediodía','Noche'],req:1},U,N,{k:'com',l:'Comentario (opcional)',t:'textarea'}],
     check:o=>{const x=(D.Parrilla||[]).find(r=>toISO(r.Fecha)===o.fecha&&String(r.Turno).toLowerCase()===o.turno.toLowerCase());return x?`Ese turno ya está reservado por ${x['Quién reserva']||'otro vecino'} (${x.Depto||''}). Elegí otra fecha o turno.`:''},
     msg:o=>`Hola, quiero reservar la parrilla el ${fmt(o.fecha)}, turno ${o.turno}.\nDepto ${o.depto}, ${o.nombre}.${o.com?'\n'+o.com:''}`},
-  ascensor:{t:'Avisar un problema de ascensor',f:[{k:'asc',l:'Ascensor',t:'select',o:['Torre A','Torre B','No sé'],req:1},{k:'tipo',l:'Qué pasó',t:'select',o:['Gente encerrada','Fuera de servicio','Falla / ruido / se traba','Otro'],req:1},{k:'det',l:'Detalle (quiénes, cuánto tiempo, cómo se resolvió)',t:'textarea'},U,N],
-    msg:o=>`Aviso de ascensor ${o.asc}: ${o.tipo}.\nFecha: ${fmt(today())} ${pad(new Date().getHours())}:${pad(new Date().getMinutes())}\n${o.det}\nAvisa: ${o.nombre} (${o.depto})`},
+  ascensor:{t:'Avisar un problema de ascensor',f:[{k:'fecha',l:'Fecha',t:'date',req:1,def:()=>today()},{k:'hora',l:'Hora',t:'time',def:()=>pad(new Date().getHours())+':'+pad(new Date().getMinutes())},{k:'asc',l:'Ascensor',t:'select',o:['Torre A','Torre B','No sé'],req:1},{k:'tipo',l:'Qué pasó',t:'select',o:['Gente encerrada','Fuera de servicio','Falla / ruido / se traba','Otro'],req:1},{k:'det',l:'Detalle (quiénes, cuánto tiempo, cómo se resolvió)',t:'textarea'},U,N],
+    msg:o=>`Aviso de ascensor ${o.asc}: ${o.tipo}.\nFecha: ${fmt(o.fecha)}${o.hora?' a las '+o.hora:''}\n${o.det}\nAvisa: ${o.nombre} (${o.depto})`},
   llave:{t:'Pedir llave o acceso',f:[{k:'tipo',l:'Qué necesitás',t:'select',o:['Llave','Copia de llave','Control remoto / cochera','Acceso para una visita','Acceso para un trabajador','Mudanza','Otro'],req:1},{k:'para',l:'Para quién y cuándo (día y hora)'},{k:'det',l:'Detalle',t:'textarea'},U,N],
     msg:o=>`Pedido de ${o.tipo.toLowerCase()} para el depto ${o.depto}.${o.para?'\nPara: '+o.para:''}${o.det?'\n'+o.det:''}\n${o.nombre}`},
   opinar:{t:'Opinar sobre un tema',f:[{k:'tema',l:'Tema',req:1},{k:'txt',l:'Tu opinión o propuesta',t:'textarea',req:1},U,N],msg:o=>`Sobre el tema "${o.tema}":\n${o.txt}\n${o.nombre} (${o.depto})`},
@@ -325,7 +326,7 @@ const ov=$('#ov'),frm=$('#frm');let cur=null;
 function field(f){const id='f_'+f.k;const L=`<label for="${id}">${esc(f.l)}${f.req?' *':''}</label>`;
   if(f.t==='select')return L+`<select id="${id}" name="${f.k}"><option value="">Elegí…</option>${f.o.map(o=>`<option>${esc(o)}</option>`).join('')}</select>`;
   if(f.t==='textarea')return L+`<textarea id="${id}" name="${f.k}" rows="3"></textarea>`;
-  return L+`<input id="${id}" name="${f.k}" type="${f.t||'text'}">`}
+  return L+`<input id="${id}" name="${f.k}" type="${f.t||'text'}" value="${f.def?esc(f.def()):''}">`}
 function open(k){cur=FORMS[k];const adm=ADM();
   frm.innerHTML=`<h2>${esc(cur.t)}</h2>${cur.f.map(field).join('')}<label for="f_to">Enviar a</label><select id="f_to" name="to">${adm.map(([n],i)=>`<option value="${i}">${esc(n)}</option>`).join('')}</select><p class="hint">Se abre WhatsApp con el mensaje escrito. Solo tenés que tocar Enviar.</p><p class="err" id="ferr"></p><div class="acts"><button type="button" id="fcan">Cancelar</button><button class="wa" type="submit">Abrir WhatsApp</button></div>`;
   try{const s=JSON.parse(localStorage.getItem('yo')||'{}');for(const k2 of ['depto','nombre'])if(s[k2]&&frm.elements[k2])frm.elements[k2].value=s[k2]}catch{}
