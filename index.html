@@ -59,6 +59,7 @@ section.v{display:none}section.v.on{display:block}
 .ch h3{font-size:20px;margin-right:auto}
 .card p{margin:0;white-space:pre-wrap;overflow-wrap:anywhere}
 .sub{color:var(--mut);font-size:15px}
+.card.past{opacity:.6}.card.past h3,.card.past p{text-decoration:line-through}.hav{border:2px solid var(--sun);border-radius:14px;padding:12px 16px;margin:0 0 18px}.hav h3{margin:0 0 6px;font-size:20px}.hav p{margin:4px 0}
 .tag{font-size:13px;font-weight:600;padding:2px 9px;border-radius:99px;background:var(--line)}
 .tag.red{background:var(--brick);color:#fff}.tag.ok{background:var(--ok);color:var(--bg)}.tag.wa2{background:var(--sun);color:#2a1d00}
 .acts{display:flex;gap:8px;margin-top:8px;flex-wrap:wrap}
@@ -89,13 +90,14 @@ footer{max-width:1240px;margin:auto;padding:0 16px 40px;color:var(--mut);font-si
 <header>
   <div class="top"><a id="grp" class="btn wa sm" style="float:right" hidden target="_blank" rel="noopener">Grupo de WhatsApp</a><h1>Delgado Vecinos</h1><p>Consorcio Delgado 1117 · Torre A (pisos 1 a 7) y Torre B (pisos 1 a 5)</p></div>
   <nav id="nav">
-    <a href="#vecinos">Inicio</a><a href="#parrilla">Parrilla</a><a href="#llaves">Llaves y accesos</a><a href="#ascensores">Ascensores</a><a href="#reuniones">Reuniones</a><a href="#mensajes">Mensajes</a><a href="#seguimiento">Temas en discusión</a><a href="#limpieza">Limpieza</a><a href="#formularios">Formularios</a><a href="#seguro">Seguro</a>
+    <a href="#vecinos">Inicio</a><a href="#avisos">Avisos</a><a href="#parrilla">Parrilla</a><a href="#llaves">Llaves y accesos</a><a href="#ascensores">Ascensores</a><a href="#reuniones">Reuniones</a><a href="#mensajes">Mensajes</a><a href="#seguimiento">Temas en discusión</a><a href="#limpieza">Limpieza</a><a href="#formularios">Formularios</a><a href="#seguro">Seguro</a>
   </nav>
 </header>
 <div class="note" id="note" hidden></div>
 <main>
 
 <section class="v" id="v-vecinos">
+  <div id="home-avisos"></div>
   <div class="grid">
     <div>
       <div class="scene"><div class="bld" id="bld"></div><div class="door"></div><div class="gnd"></div></div>
@@ -145,6 +147,12 @@ footer{max-width:1240px;margin:auto;padding:0 16px 40px;color:var(--mut);font-si
   <div class="bar"><h2>Reuniones</h2><button class="wa" data-f="reunion">Proponer reunión o tema</button></div>
   <p class="lead">Fechas de las reuniones de vecinos, los temas que se van a tratar y lo que se decidió en cada una (el acta). Si querés proponer una reunión o un tema, tocá el botón verde.</p>
   <div class="cards" id="l-Reuniones"></div>
+</section>
+
+<section class="v" id="v-avisos">
+  <div class="bar"><h2>Avisos de la desarrolladora</h2></div>
+  <p class="lead">Los avisos que manda la desarrolladora (cortes, trabajos, fechas para votar o presentar algo). Cada aviso dice hasta cuándo vale: cuando pasa esa fecha aparece <s>tachado</s> y queda abajo, para que no se pierda el registro.</p>
+  <div class="cards one" id="l-Avisos"></div>
 </section>
 
 <section class="v" id="v-mensajes">
@@ -232,13 +240,13 @@ const ADM=()=>[['Mabel (1A)',infoVal('Contacto','WhatsApp de Mabel')],['Facundo 
 const fmt=s=>{const i=toISO(s);if(!i)return s;const [y,m,d]=i.split('-');return d+'/'+m+'/'+y};
 
 /* ---------- vistas ---------- */
-const VIEWS=['vecinos','llaves','parrilla','ascensores','reuniones','mensajes','seguimiento','limpieza','formularios','seguro'];
+const VIEWS=['vecinos','avisos','llaves','parrilla','ascensores','reuniones','mensajes','seguimiento','limpieza','formularios','seguro'];
 function route(){let h=location.hash.slice(1);if(!VIEWS.includes(h))h='vecinos';
   document.querySelectorAll('section.v').forEach(s=>s.classList.toggle('on',s.id==='v-'+h));
   document.querySelectorAll('#nav a').forEach(a=>a.classList.toggle('on',a.getAttribute('href')==='#'+h))}
 addEventListener('hashchange',route);if(location.hash==='#decisiones')location.hash='#seguimiento';route();
 
-const tagCls=t=>/encerrad|Abierto|Pendiente|Reclamo|Pedido/i.test(t)?'red':/Resuelto|Realizada|Entregad|Listo/i.test(t)?'ok':/Próxima|En curso/i.test(t)?'wa2':'';
+const tagCls=t=>/encerrad|Abierto|Pendiente|Reclamo|Pedido/i.test(t)?'red':/Resuelto|Realizada|Entregad|Listo/i.test(t)?'ok':/Próxima|En curso|Vale hasta/i.test(t)?'wa2':'';
 const card=(h,sub,tags,body,grp)=>`<article class="card"><div class="ch"><h3>${esc(h)}</h3>${tags.filter(Boolean).map(t=>`<span class="tag ${tagCls(t)}">${esc(t)}</span>`).join('')}</div>${sub?`<p class="sub">${esc(sub)}</p>`:''}${body.filter(x=>x[1]).map(([l,v])=>`<p>${l?`<b>${esc(l)}:</b> `:''}${l==='Link'&&/^https:\/\//.test(v)?`<a href="${esc(v)}" target="_blank" rel="noopener">Abrir</a>`:esc(v)}</p>`).join('')}${grp?`<div class="acts"><button class="sm wa" data-g="${esc(grp)}">Avisar al grupo</button></div>`:''}</article>`;
 const empty=t=>`<div class="empty">${esc(t)}</div>`;
 const put=(id,html)=>{const el=document.getElementById(id);if(el)el.innerHTML=html};
@@ -255,6 +263,13 @@ function renderAll(){
   $('#bld').innerHTML=`<div class="tw"><div class="nm">Torre A</div>${[7,6,5,4,3,2,1].map(n=>win(n+'A')).join('')}</div><div class="tw b"><div class="nm">Torre B</div>${[5,4,3,2,1].map(n=>win(n+'B')).join('')}</div>`;
   $('#vstat').innerHTML=`<div><b>${ORDER.filter(has).length} de 12</b>departamentos registrados</div>`;
   $('#units').innerHTML=ORDER.map(u=>{const r=by[u];return `<div class="unit" id="u-${u}"><b>${u}</b><div>${has(u)?`<strong>${esc(r.Representante)}</strong> <span class="em">· representante</span>${people(r,'Vive').length?`<br><span class="em">Viven: ${people(r,'Vive').map(esc).join(', ')}</span>`:''}${people(r,'Visita').length?`<br><span class="em">Visitas frecuentes: ${people(r,'Visita').map(esc).join(', ')}</span>`:''}`:'<span class="em">Sin representante todavía</span>'}</div></div>`}).join('');
+
+  /* avisos de la desarrolladora */
+  {const t=today(),av=(D.Avisos||[]).filter(r=>r.Aviso);const end=r=>toISO(r['Vale hasta (fecha)']);const past=r=>end(r)&&end(r)<t;
+   const cur=av.filter(r=>!past(r)).sort((a,b)=>(end(a)||'9999').localeCompare(end(b)||'9999')),old=av.filter(past).sort((a,b)=>end(b).localeCompare(end(a)));
+   const ac=r=>card(r.Aviso,r['Fecha del aviso']?'Avisado el '+fmt(r['Fecha del aviso'])+(r['De parte de']?' · '+r['De parte de']:''):(r['De parte de']||''),[past(r)?'Vencido':end(r)?'Vale hasta el '+fmt(r['Vale hasta (fecha)']):''],[['',r.Detalle],['Link',r.Link]]).replace('<article class="card"',past(r)?'<article class="card past"':'<article class="card"');
+   put('l-Avisos',av.length?cur.map(ac).join('')+old.map(ac).join(''):'<p class="em">Todavía no hay avisos cargados.</p>');
+   put('home-avisos',cur.length?`<div class="hav"><h3>Avisos de la desarrolladora</h3>${cur.slice(0,3).map(r=>`<p><b>${esc(r.Aviso)}</b>${end(r)?` <span class="em">(hasta el ${esc(fmt(r['Vale hasta (fecha)']))})</span>`:''}</p>`).join('')}<p><a href="#avisos">Ver todos los avisos</a></p></div>`:'');}
 
   /* parrilla */
   put('i-Parrilla',dl('Info de la parrilla',info('Parrilla')));
@@ -376,7 +391,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||
   if(b.dataset.g)go(wa('',b.dataset.g))});
 
 /* ---------- carga ---------- */
-const TABS=['Info','Inventario de llaves','Decisiones','Votos','Llaves y accesos','Departamentos','Parrilla','Ascensores','Reuniones','Mensajes y temas','Seguimiento','Limpieza','Formularios','Cotizaciones seguro'];
+const TABS=['Info','Avisos','Inventario de llaves','Decisiones','Votos','Llaves y accesos','Departamentos','Parrilla','Ascensores','Reuniones','Mensajes y temas','Seguimiento','Limpieza','Formularios','Cotizaciones seguro'];
 const note=t=>{const n=$('#note');n.textContent=t||'';n.hidden=!t};
 const reload=()=>Promise.allSettled(TABS.map(async k=>{D[k]=await load(k)})).then(r=>{
   const bad=r.filter(x=>x.status==='rejected').length;
