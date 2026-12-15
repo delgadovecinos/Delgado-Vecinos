@@ -72,7 +72,7 @@ section.v{display:none}section.v.on{display:block}
 .vbar span.t{display:block;height:16px;border-radius:8px;background:var(--line);overflow:hidden}
 .vbar span.t i{display:block;height:100%;background:var(--brick)}
 .vbar.s1 span.t i{background:var(--sun)}.vbar.s2 span.t i{background:var(--mut)}
-details{margin-top:18px}summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;align-items:center}
+.scroll{overflow-x:auto}.kt{border-collapse:collapse;width:100%;font-size:16px}.kt th,.kt td{padding:8px 10px;border-bottom:1px solid var(--line);text-align:center}.kt th:first-child,.kt td:first-child{text-align:left;font-weight:700}.kt th{font-size:14px;color:var(--mut);font-weight:600}.kt td.n{color:var(--mut);text-align:left;font-size:14px}details{margin-top:18px}summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;align-items:center}
 .ov{position:fixed;inset:0;background:#0008;display:none;align-items:center;justify-content:center;padding:12px;z-index:20}
 .ov.on{display:flex}
 .dlg{background:var(--bg);border-radius:16px;padding:18px;width:min(520px,100%);max-height:92vh;overflow:auto}
@@ -125,7 +125,11 @@ footer{max-width:1240px;margin:auto;padding:0 16px 40px;color:var(--mut);font-si
 
 <section class="v" id="v-llaves">
   <div class="bar"><h2>Llaves y accesos</h2><button class="wa" data-f="llave">Pedir llave o acceso</button></div>
-  <p class="lead">Para pedir una llave, una copia, el control de la cochera o permiso de entrada para una visita, un trabajador o una mudanza. Tocá el botón verde, contá qué necesitás y para cuándo. Acá vas a ver si tu pedido está pendiente o resuelto.</p>
+  <p class="lead">Las llaves y accesos los administran <b>Miguel (5A) y Facundo (1B)</b>. Para pedir una llave, una copia, el control de la cochera o permiso de entrada para una visita, un trabajador o una mudanza, tocá el botón verde y contá qué necesitás y para cuándo.</p>
+  <h3 style="font-size:23px;margin:0 0 10px">Llaves por departamento</h3>
+  <div class="stat" id="kstat"></div>
+  <div class="scroll"><table class="kt" id="ktab"></table></div>
+  <h3 style="font-size:23px;margin:22px 0 10px">Pedidos</h3>
   <div class="cards" id="l-Llaves y accesos"></div>
 </section>
 
@@ -260,6 +264,10 @@ function renderAll(){
   put('l-Parrilla-old',old.map(rc).join('')||empty('Sin reservas anteriores.'));
 
   /* llaves */
+  {const inv=D['Inventario de llaves']||[];const C=['Llaves magnéticas','Llaves digitales / códigos','Llaves comunes','Controles de cochera'];const H=['Magnéticas','Digitales','Comunes','Controles'];
+   const n=v=>{const x=parseInt(String(v).replace(/\D/g,''),10);return isNaN(x)?0:x};const by=Object.fromEntries(inv.map(r=>[String(r.Depto).toUpperCase(),r]));
+   $('#kstat').innerHTML=C.map((c,i)=>`<div><b>${inv.reduce((t,r)=>t+n(r[c]),0)}</b>${H[i].toLowerCase()} en total</div>`).join('');
+   $('#ktab').innerHTML=`<tr><th>Depto</th>${H.map(h=>`<th>${h}</th>`).join('')}<th>Notas</th></tr>`+ORDER.map(u=>{const r=by[u]||{};return `<tr><td>${u}</td>${C.map(c=>`<td>${esc(r[c]||'–')}</td>`).join('')}<td class="n">${esc(r.Notas||'')}</td></tr>`}).join('')}
   put('l-Llaves y accesos',(D['Llaves y accesos']||[]).slice().sort((a,b)=>(/entregad|resuelto|listo/i.test(a.Estado)-/entregad|resuelto|listo/i.test(b.Estado))||sortD(a,b,'Fecha')).map(r=>card(r.Pedido||'Pedido',[fmt(r.Fecha),r['Para quién / cuándo']].filter(Boolean).join(' · '),[r.Estado,r.Depto],[['',r.Nota]])).join('')||empty('No hay pedidos de llaves o accesos.'));
 
   /* ascensores */
@@ -358,7 +366,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||
   if(b.dataset.g)go(wa('',b.dataset.g))});
 
 /* ---------- carga ---------- */
-const TABS=['Info','Decisiones','Votos','Llaves y accesos','Departamentos','Parrilla','Ascensores','Reuniones','Mensajes y temas','Seguimiento','Limpieza','Formularios','Cotizaciones seguro'];
+const TABS=['Info','Inventario de llaves','Decisiones','Votos','Llaves y accesos','Departamentos','Parrilla','Ascensores','Reuniones','Mensajes y temas','Seguimiento','Limpieza','Formularios','Cotizaciones seguro'];
 const note=t=>{const n=$('#note');n.textContent=t||'';n.hidden=!t};
 renderAll();note('Cargando datos…');
 Promise.allSettled(TABS.map(async k=>{D[k]=await load(k)})).then(r=>{
