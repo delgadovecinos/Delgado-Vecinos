@@ -105,7 +105,7 @@ footer{max-width:1240px;margin:auto;padding:0 16px 40px;color:var(--mut);font-si
       <div class="info"><h3>Cómo funciona</h3>
         <p>1. Este link se abre directo, sin crear cuenta ni contraseña.</p>
         <p>2. Cada departamento designa <b>un representante</b>.</p>
-        <p>3. Para reservar la parrilla, avisar un problema, dejar un mensaje o votar, tocá el botón verde: se abre WhatsApp con el mensaje ya escrito para Mabel (1A), Facundo (1B) o Miguel (5A), que lo cargan.</p>
+        <p>3. Para reservar la parrilla, avisar un problema, dejar un mensaje o votar, tocá el botón verde: se abre WhatsApp con el aviso ya escrito para mandarlo al grupo de vecinos. Así todos se enteran, y Mabel (1A), Facundo (1B) o Miguel (5A) lo cargan acá.</p>
         <p>4. En las votaciones vota el representante: <b>un voto por departamento</b>.</p>
         <div class="acts"><button class="wa" data-f="registro">Registrar mi depto por WhatsApp</button></div>
       </div>
@@ -322,13 +322,26 @@ const FORMS={
   limpieza:{t:'Reclamo de limpieza',f:[{k:'txt',l:'Qué pasó',t:'textarea',req:1},U,N],msg:o=>`Reclamo de limpieza:\n${o.txt}\n${o.nombre} (${o.depto})`},
   voto:{t:'Voto del depto sobre el seguro',f:[U,{k:'voto',l:'¿Qué prefiere el depto?',t:'select',o:VOPT,req:1},{k:'com',l:'Por qué (opcional)',t:'textarea'},{k:'nombre',l:'Representante',req:1}],msg:o=>`Voto del depto ${o.depto} sobre el seguro: ${o.voto}.${o.com?'\nComentario: '+o.com:''}\nRepresentante: ${o.nombre}`}
 };
+const SITE=location.href.split('#')[0];
+const lst=(o,ks)=>ks.map(k=>o[k]).filter(Boolean);
+const ANN={
+  registro:o=>{const v=lst(o,['v1','v2','v3','v4','v5']),x=lst(o,['s1','s2','s3']);return `Se registró el depto ${o.depto} en el portal de vecinos.\nRepresentante: ${o.rep}${v.length?'\nViven: '+v.join(', '):''}${x.length?'\nVisitas frecuentes: '+x.join(', '):''}\nSe puede ver en: ${SITE}#vecinos`},
+  reserva:o=>`Se pidió la parrilla para el ${fmt(o.fecha)}, turno ${o.turno}: ${o.nombre} (${o.depto}).${o.com?'\n'+o.com:''}\nSe puede ver en: ${SITE}#parrilla`,
+  ascensor:o=>`Se registró un incidente en el ascensor ${o.asc} el ${fmt(o.fecha)}${o.hora?' a las '+o.hora:''}: ${o.tipo}.${o.det?'\n'+o.det:''}\nAvisó: ${o.nombre} (${o.depto}).\nSe puede ver en: ${SITE}#ascensores`,
+  llave:o=>`Se registró un pedido de ${o.tipo.toLowerCase()} para el depto ${o.depto}.${o.para?'\nPara: '+o.para:''}${o.det?'\n'+o.det:''}\nPidió: ${o.nombre}.\nSe puede ver en: ${SITE}#llaves`,
+  opinar:o=>`Opinión sobre "${o.tema}":\n${o.txt}\n${o.nombre} (${o.depto})\nLos temas en discusión se pueden ver en: ${SITE}#seguimiento`,
+  reunion:o=>`Propuesta para la próxima reunión de vecinos:\n${o.prop}\nPropone: ${o.nombre} (${o.depto})\nLas reuniones se pueden ver en: ${SITE}#reuniones`,
+  mensaje:o=>`${o.tipo} de ${o.nombre} (${o.depto}):\n${o.txt}\nMás en el portal: ${SITE}#mensajes`,
+  limpieza:o=>`Se registró un reclamo de limpieza el ${fmt(today())}:\n${o.txt}\nAvisó: ${o.nombre} (${o.depto}).\nSe puede ver en: ${SITE}#limpieza`,
+  voto:o=>`El depto ${o.depto} votó sobre el seguro: ${o.voto}.${o.com?'\nPor qué: '+o.com:''}\n${o.nombre}\nLos votos se pueden ver en: ${SITE}#seguro`
+};
 const ov=$('#ov'),frm=$('#frm');let cur=null;
 function field(f){const id='f_'+f.k;const L=`<label for="${id}">${esc(f.l)}${f.req?' *':''}</label>`;
   if(f.t==='select')return L+`<select id="${id}" name="${f.k}"><option value="">Elegí…</option>${f.o.map(o=>`<option>${esc(o)}</option>`).join('')}</select>`;
   if(f.t==='textarea')return L+`<textarea id="${id}" name="${f.k}" rows="3"></textarea>`;
   return L+`<input id="${id}" name="${f.k}" type="${f.t||'text'}" value="${f.def?esc(f.def()):''}">`}
-function open(k){cur=FORMS[k];const adm=ADM();
-  frm.innerHTML=`<h2>${esc(cur.t)}</h2>${cur.f.map(field).join('')}<label for="f_to">Enviar a</label><select id="f_to" name="to">${adm.map(([n],i)=>`<option value="${i}">${esc(n)}</option>`).join('')}</select><p class="hint">Se abre WhatsApp con el mensaje escrito. Solo tenés que tocar Enviar.</p><p class="err" id="ferr"></p><div class="acts"><button type="button" id="fcan">Cancelar</button><button class="wa" type="submit">Abrir WhatsApp</button></div>`;
+function open(k){cur=FORMS[k];cur.k=k;const adm=ADM();
+  frm.innerHTML=`<h2>${esc(cur.t)}</h2>${cur.f.map(field).join('')}<label for="f_to">Enviar a</label><select id="f_to" name="to"><option value="g">Grupo de vecinos</option>${adm.map(([n],i)=>`<option value="${i}">Solo a ${esc(n)}</option>`).join('')}</select><p class="hint">Se abre WhatsApp con el aviso ya escrito. Si elegiste el grupo, buscá el grupo de vecinos del edificio y tocá Enviar. Los administradores lo cargan en el portal.</p><p class="err" id="ferr"></p><div class="acts"><button type="button" id="fcan">Cancelar</button><button class="wa" type="submit">Abrir WhatsApp</button></div>`;
   try{const s=JSON.parse(localStorage.getItem('yo')||'{}');for(const k2 of ['depto','nombre'])if(s[k2]&&frm.elements[k2])frm.elements[k2].value=s[k2]}catch{}
   ov.classList.add('on');setTimeout(()=>frm.querySelector('input,select,textarea')?.focus(),30)}
 const close=()=>ov.classList.remove('on');
@@ -339,7 +352,7 @@ frm.addEventListener('submit',e=>{e.preventDefault();const o={};const err=$('#fe
   for(const f of cur.f){o[f.k]=(frm.elements[f.k].value||'').trim();if(f.req&&!o[f.k]){err.textContent='Completá: '+f.l;return}}
   const c=cur.check&&cur.check(o);if(c){err.textContent=c;return}
   try{localStorage.setItem('yo',JSON.stringify({depto:o.depto,nombre:o.nombre}))}catch{}
-  const to=ADM()[+frm.elements.to.value][1];go(wa(to,cur.msg(o)));close()});
+  const t=frm.elements.to.value;if(t==='g'){const g=infoVal('Contacto','Link de invitación');go(wa('',ANN[cur.k](o)))}else go(wa(ADM()[+t][1],cur.msg(o)));close()});
 document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||ov.contains(b))return;
   if(b.dataset.f)open(b.dataset.f);
   if(b.dataset.g)go(wa('',b.dataset.g))});
