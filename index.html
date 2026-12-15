@@ -105,9 +105,10 @@ footer{max-width:1240px;margin:auto;padding:0 16px 40px;color:var(--mut);font-si
       <div class="info"><h3>Cómo funciona</h3>
         <p>1. Este link se abre directo, sin crear cuenta ni contraseña.</p>
         <p>2. Cada departamento designa <b>un representante</b>.</p>
-        <p>3. Para reservar la parrilla, avisar un problema, dejar un mensaje o votar, tocá el botón verde: se abre WhatsApp con el aviso ya escrito para mandarlo al grupo de vecinos. Así todos se enteran, y Mabel (1A), Facundo (1B) o Miguel (5A) lo cargan acá.</p>
-        <p>4. En las votaciones vota el representante: <b>un voto por departamento</b>.</p>
-        <div class="acts"><button class="wa" data-f="registro">Registrar mi depto por WhatsApp</button></div>
+        <p>3. Primero <b>registrá tu depto</b> con el botón de abajo: quién es el representante, quiénes viven y quién viene seguido. Queda guardado acá.</p>
+        <p>4. Después, para reservar la parrilla, avisar un problema, pedir llaves, dejar un mensaje o votar, tocá el botón verde de cada sección, completá y tocá <b>Registrar</b>. Queda guardado en la página y, si querés, avisás al grupo de WhatsApp con un toque.</p>
+        <p>5. En las votaciones vota el representante: <b>un voto por departamento</b>.</p>
+        <div class="acts"><button class="wa" data-f="registro">Registrar mi depto</button></div>
       </div>
       <div id="units"></div>
     </div>
@@ -116,7 +117,7 @@ footer{max-width:1240px;margin:auto;padding:0 16px 40px;color:var(--mut);font-si
 
 <section class="v" id="v-parrilla">
   <div class="bar"><h2>Parrilla</h2><button class="wa" data-f="reserva">Pedir reserva</button></div>
-  <p class="lead">Para ver qué días está ocupada la parrilla y pedir un turno. Tocá "Pedir reserva", elegí el día y el turno (mediodía o noche) y se abre WhatsApp con el pedido escrito. Si ese turno ya está tomado, la página te avisa antes. Cuando Mabel, Facundo o Miguel lo confirman, aparece en la lista.</p>
+  <p class="lead">Para ver qué días está ocupada la parrilla y pedir un turno. Tocá "Pedir reserva", elegí el día y el turno (mediodía o noche) y tocá Registrar. Si ese turno ya está tomado, la página te avisa. La reserva queda en la lista para que todos la vean.</p>
   <div class="info" id="i-Parrilla"></div>
   <h3 style="font-size:23px;margin:0 0 10px">Próximas reservas</h3>
   <div class="cards" id="l-Parrilla"></div>
@@ -148,7 +149,7 @@ footer{max-width:1240px;margin:auto;padding:0 16px 40px;color:var(--mut);font-si
 
 <section class="v" id="v-mensajes">
   <div class="bar"><h2>Mensajes y temas a conversar</h2><button class="wa" data-f="mensaje">Dejar un mensaje</button></div>
-  <p class="lead">Avisos, consultas y temas para charlar entre vecinos. Para dejar un mensaje tocá el botón verde: le llega a Mabel, Facundo o Miguel por WhatsApp y lo publican acá.</p>
+  <p class="lead">Avisos, consultas y temas para charlar entre vecinos. Para dejar un mensaje tocá el botón verde, escribilo y tocá Registrar: queda publicado acá.</p>
   <div class="cards one" id="l-Mensajes y temas"></div>
 </section>
 
@@ -311,12 +312,13 @@ function renderAll(){
   put('vcom',votos.map(v=>card(v.Depto+(v.Representante?' · '+v.Representante:''),'',[v['Voto seguro']],[['',v['Comentario del voto']]])).join(''));
 }
 
-/* ---------- formularios que abren WhatsApp ---------- */
+/* ---------- formularios que guardan en la planilla ---------- */
+const API='https://script.google.com/macros/s/AKfycbxBAN9pwRbPsoMhVIb9-3yaRqH2H7WRZ2ljwa1d_myWxVdG5WyXGFidXEAmr58eLjTyWQ/exec';
 const U={k:'depto',l:'Tu depto',t:'select',o:ORDER,req:1};
 const N={k:'nombre',l:'Tu nombre',req:1};
 const FORMS={
-  registro:{t:'Registrar mi depto',f:[U,{k:'rep',l:'Representante (nombre y apellido)',req:1},{k:'tel',l:'Teléfono'},{k:'v1',l:'Vive en el depto (persona 1)'},{k:'v2',l:'Persona 2'},{k:'v3',l:'Persona 3'},{k:'v4',l:'Persona 4'},{k:'v5',l:'Persona 5'},{k:'s1',l:'Visita frecuente 1 (familiar, cuidador/a, personal de limpieza, etc.)'},{k:'s2',l:'Visita frecuente 2'},{k:'s3',l:'Visita frecuente 3'}],
-    msg:o=>{const v=['v1','v2','v3','v4','v5'].map(k=>o[k]).filter(Boolean),s=['s1','s2','s3'].map(k=>o[k]).filter(Boolean);return `Hola, quiero registrar el depto ${o.depto} en el portal.\nRepresentante: ${o.rep}${o.tel?'\nTeléfono: '+o.tel:''}${v.length?'\nViven:\n'+v.map(x=>'- '+x).join('\n'):''}${s.length?'\nVisitas frecuentes:\n'+s.map(x=>'- '+x).join('\n'):''}`}},
+  registro:{t:'Registrar mi depto',f:[U,{k:'rep',l:'Representante (nombre y apellido)',req:1},{k:'v1',l:'Vive en el depto (persona 1)'},{k:'v2',l:'Persona 2'},{k:'v3',l:'Persona 3'},{k:'v4',l:'Persona 4'},{k:'v5',l:'Persona 5'},{k:'v6',l:'Persona 6'},{k:'s1',l:'Visita frecuente 1 (familiar, cuidador/a, personal de limpieza, etc.)'},{k:'s2',l:'Visita frecuente 2'},{k:'s3',l:'Visita frecuente 3'}],
+    msg:o=>{const v=['v1','v2','v3','v4','v5','v6'].map(k=>o[k]).filter(Boolean),s=['s1','s2','s3'].map(k=>o[k]).filter(Boolean);return `Hola, quiero registrar el depto ${o.depto} en el portal.\nRepresentante: ${o.rep}${o.tel?'\nTeléfono: '+o.tel:''}${v.length?'\nViven:\n'+v.map(x=>'- '+x).join('\n'):''}${s.length?'\nVisitas frecuentes:\n'+s.map(x=>'- '+x).join('\n'):''}`}},
   reserva:{t:'Pedir reserva de parrilla',f:[{k:'fecha',l:'Fecha',t:'date',req:1},{k:'turno',l:'Turno',t:'select',o:['Mediodía','Noche'],req:1},U,N,{k:'com',l:'Comentario (opcional)',t:'textarea'}],
     check:o=>{const x=(D.Parrilla||[]).find(r=>toISO(r.Fecha)===o.fecha&&String(r.Turno).toLowerCase()===o.turno.toLowerCase());return x?`Ese turno ya está reservado por ${x['Quién reserva']||'otro vecino'} (${x.Depto||''}). Elegí otra fecha o turno.`:''},
     msg:o=>`Hola, quiero reservar la parrilla el ${fmt(o.fecha)}, turno ${o.turno}.\nDepto ${o.depto}, ${o.nombre}.${o.com?'\n'+o.com:''}`},
@@ -333,7 +335,7 @@ const FORMS={
 const SITE=location.href.split('#')[0];
 const lst=(o,ks)=>ks.map(k=>o[k]).filter(Boolean);
 const ANN={
-  registro:o=>{const v=lst(o,['v1','v2','v3','v4','v5']),x=lst(o,['s1','s2','s3']);return `Se registró el depto ${o.depto} en el portal de vecinos.\nRepresentante: ${o.rep}${v.length?'\nViven: '+v.join(', '):''}${x.length?'\nVisitas frecuentes: '+x.join(', '):''}\nSe puede ver en: ${SITE}#vecinos`},
+  registro:o=>{const v=lst(o,['v1','v2','v3','v4','v5','v6']),x=lst(o,['s1','s2','s3']);return `Se registró el depto ${o.depto} en el portal de vecinos.\nRepresentante: ${o.rep}${v.length?'\nViven: '+v.join(', '):''}${x.length?'\nVisitas frecuentes: '+x.join(', '):''}\nSe puede ver en: ${SITE}#vecinos`},
   reserva:o=>`Se pidió la parrilla para el ${fmt(o.fecha)}, turno ${o.turno}: ${o.nombre} (${o.depto}).${o.com?'\n'+o.com:''}\nSe puede ver en: ${SITE}#parrilla`,
   ascensor:o=>`Se registró un incidente en el ascensor ${o.asc} el ${fmt(o.fecha)}${o.hora?' a las '+o.hora:''}: ${o.tipo}.${o.det?'\n'+o.det:''}\nAvisó: ${o.nombre} (${o.depto}).\nSe puede ver en: ${SITE}#ascensores`,
   llave:o=>`Se registró un pedido de ${o.tipo.toLowerCase()} para el depto ${o.depto}.${o.para?'\nPara: '+o.para:''}${o.det?'\n'+o.det:''}\nPidió: ${o.nombre}.\nSe puede ver en: ${SITE}#llaves`,
@@ -348,19 +350,27 @@ function field(f){const id='f_'+f.k;const L=`<label for="${id}">${esc(f.l)}${f.r
   if(f.t==='select')return L+`<select id="${id}" name="${f.k}"><option value="">Elegí…</option>${f.o.map(o=>`<option>${esc(o)}</option>`).join('')}</select>`;
   if(f.t==='textarea')return L+`<textarea id="${id}" name="${f.k}" rows="3"></textarea>`;
   return L+`<input id="${id}" name="${f.k}" type="${f.t||'text'}" value="${f.def?esc(f.def()):''}">`}
-function open(k){cur=FORMS[k];cur.k=k;const adm=ADM();
-  frm.innerHTML=`<h2>${esc(cur.t)}</h2>${cur.f.map(field).join('')}<label for="f_to">Enviar a</label><select id="f_to" name="to"><option value="g">Grupo de vecinos</option>${adm.map(([n],i)=>`<option value="${i}">Solo a ${esc(n)}</option>`).join('')}</select><p class="hint">Se abre WhatsApp con el aviso ya escrito. Si elegiste el grupo, buscá el grupo de vecinos del edificio y tocá Enviar. Los administradores lo cargan en el portal.</p><p class="err" id="ferr"></p><div class="acts"><button type="button" id="fcan">Cancelar</button><button class="wa" type="submit">Abrir WhatsApp</button></div>`;
+function open(k){cur=FORMS[k];cur.k=k;
+  frm.innerHTML=`<h2>${esc(cur.t)}</h2>${cur.f.map(field).join('')}<p class="hint">Al tocar Registrar queda guardado en la página. Después podés avisar al grupo de WhatsApp si querés.</p><p class="err" id="ferr"></p><div class="acts"><button type="button" id="fcan">Cancelar</button><button class="wa" type="submit" id="fok">Registrar</button></div>`;
   try{const s=JSON.parse(localStorage.getItem('yo')||'{}');for(const k2 of ['depto','nombre'])if(s[k2]&&frm.elements[k2])frm.elements[k2].value=s[k2]}catch{}
   ov.classList.add('on');setTimeout(()=>frm.querySelector('input,select,textarea')?.focus(),30)}
 const close=()=>ov.classList.remove('on');
 frm.addEventListener('click',e=>{if(e.target.id==='fcan')close()});
 ov.addEventListener('click',e=>{if(e.target===ov)close()});
 addEventListener('keydown',e=>{if(e.key==='Escape')close()});
-frm.addEventListener('submit',e=>{e.preventDefault();const o={};const err=$('#ferr');
+frm.addEventListener('submit',async e=>{e.preventDefault();const o={};const err=$('#ferr');err.textContent='';
+  if(!frm.elements.depto&&!cur.f.length)return;
   for(const f of cur.f){o[f.k]=(frm.elements[f.k].value||'').trim();if(f.req&&!o[f.k]){err.textContent='Completá: '+f.l;return}}
   const c=cur.check&&cur.check(o);if(c){err.textContent=c;return}
-  try{localStorage.setItem('yo',JSON.stringify({depto:o.depto,nombre:o.nombre}))}catch{}
-  const t=frm.elements.to.value;if(t==='g'){const g=infoVal('Contacto','Link de invitación');go(wa('',ANN[cur.k](o)))}else go(wa(ADM()[+t][1],cur.msg(o)));close()});
+  try{localStorage.setItem('yo',JSON.stringify({depto:o.depto,nombre:o.nombre||o.rep}))}catch{}
+  const ok=$('#fok');ok.disabled=true;ok.textContent='Guardando…';
+  let r;try{r=await (await fetch(API,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({k:cur.k,o})})).json()}catch(x){r={ok:false,error:'No se pudo guardar. Revisá tu conexión y probá de nuevo.'}}
+  ok.disabled=false;ok.textContent='Registrar';
+  if(!r||!r.ok){err.textContent=(r&&r.error)||'No se pudo guardar.';return}
+  const msg=ANN[cur.k](o);
+  frm.innerHTML=`<h2>Listo, quedó registrado</h2><p>Ya se puede ver en la página (puede tardar un minuto en aparecer).</p><p class="hint">¿Querés avisar al grupo de vecinos? Se abre WhatsApp con el aviso escrito, elegís el grupo y tocás Enviar.</p><div class="acts"><button type="button" id="fcan">Cerrar</button><button class="wa" type="button" id="fgrp">Avisar al grupo</button></div>`;
+  $('#fgrp').onclick=()=>{go(wa('',msg));close()};
+  setTimeout(reload,1500)});
 document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||ov.contains(b))return;
   if(b.dataset.f)open(b.dataset.f);
   if(b.dataset.g)go(wa('',b.dataset.g))});
@@ -368,10 +378,10 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||
 /* ---------- carga ---------- */
 const TABS=['Info','Inventario de llaves','Decisiones','Votos','Llaves y accesos','Departamentos','Parrilla','Ascensores','Reuniones','Mensajes y temas','Seguimiento','Limpieza','Formularios','Cotizaciones seguro'];
 const note=t=>{const n=$('#note');n.textContent=t||'';n.hidden=!t};
-renderAll();note('Cargando datos…');
-Promise.allSettled(TABS.map(async k=>{D[k]=await load(k)})).then(r=>{
+const reload=()=>Promise.allSettled(TABS.map(async k=>{D[k]=await load(k)})).then(r=>{
   const bad=r.filter(x=>x.status==='rejected').length;
   note(bad===TABS.length?'No se pudieron cargar los datos. Revisá tu conexión y volvé a abrir la página.':'');renderAll()});
+renderAll();note('Cargando datos…');reload();
 }
 </script>
 </body>
