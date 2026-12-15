@@ -89,7 +89,7 @@ footer{max-width:1240px;margin:auto;padding:0 16px 40px;color:var(--mut);font-si
 <header>
   <div class="top"><a id="grp" class="btn wa sm" style="float:right" hidden target="_blank" rel="noopener">Grupo de WhatsApp</a><h1>Delgado Vecinos</h1><p>Consorcio Delgado 1117 · Torre A (pisos 1 a 7) y Torre B (pisos 1 a 5)</p></div>
   <nav id="nav">
-    <a href="#vecinos">Inicio</a><a href="#parrilla">Parrilla</a><a href="#llaves">Llaves y accesos</a><a href="#ascensores">Ascensores</a><a href="#decisiones">Decisiones</a><a href="#reuniones">Reuniones</a><a href="#mensajes">Mensajes</a><a href="#seguimiento">Temas en discusión</a><a href="#limpieza">Limpieza</a><a href="#formularios">Formularios</a><a href="#seguro">Seguro</a>
+    <a href="#vecinos">Inicio</a><a href="#parrilla">Parrilla</a><a href="#llaves">Llaves y accesos</a><a href="#ascensores">Ascensores</a><a href="#reuniones">Reuniones</a><a href="#mensajes">Mensajes</a><a href="#seguimiento">Temas en discusión</a><a href="#limpieza">Limpieza</a><a href="#formularios">Formularios</a><a href="#seguro">Seguro</a>
   </nav>
 </header>
 <div class="note" id="note" hidden></div>
@@ -136,13 +136,6 @@ footer{max-width:1240px;margin:auto;padding:0 16px 40px;color:var(--mut);font-si
   <div class="cards" id="l-Ascensores"></div>
 </section>
 
-<section class="v" id="v-decisiones">
-  <div class="bar"><h2>Decisiones</h2></div>
-  <p class="lead">Temas que el consorcio tiene que decidir votando. Tocá "Votar en el formulario" para votar (un formulario por departamento, una opción por pregunta). Gana la mayoría de los que votan; si hay empate, se desempata según el porcentaje de expensas de cada unidad. Acá se ve cómo votó cada depto.</p>
-  <div class="cards" id="l-Decisiones"></div>
-  <div id="l-votos"></div>
-</section>
-
 <section class="v" id="v-reuniones">
   <div class="bar"><h2>Reuniones</h2><button class="wa" data-f="reunion">Proponer reunión o tema</button></div>
   <p class="lead">Fechas de las reuniones de vecinos, los temas que se van a tratar y lo que se decidió en cada una (el acta). Si querés proponer una reunión o un tema, tocá el botón verde.</p>
@@ -157,7 +150,12 @@ footer{max-width:1240px;margin:auto;padding:0 16px 40px;color:var(--mut);font-si
 
 <section class="v" id="v-seguimiento">
   <div class="bar"><h2>Temas en discusión y seguimiento</h2><button class="wa" data-f="opinar">Opinar sobre un tema</button></div>
-  <p class="lead"><b>Acá se discuten y siguen los temas del edificio</b>, como el seguro y la votación del consorcio. Cada tema muestra en qué estado está. Para opinar o sumar algo, tocá el botón verde.</p>
+  <p class="lead"><b>Acá se discuten y siguen los temas del edificio</b>, como la votación del consorcio (que incluye el seguro). Cada tema muestra en qué estado está. Para opinar o sumar algo, tocá el botón verde.</p>
+  <h3 style="font-size:23px;margin:0 0 10px">Para votar</h3>
+  <p class="lead">Un formulario por departamento, una opción por pregunta. Gana la mayoría de los que votan; si hay empate, se desempata según el porcentaje de expensas de cada unidad.</p>
+  <div class="cards" id="l-Decisiones"></div>
+  <div id="l-votos"></div>
+  <h3 style="font-size:23px;margin:22px 0 10px">Otros temas en seguimiento</h3>
   <div class="cards" id="l-Seguimiento"></div>
 </section>
 
@@ -176,7 +174,7 @@ footer{max-width:1240px;margin:auto;padding:0 16px 40px;color:var(--mut);font-si
 
 <section class="v" id="v-seguro">
   <div class="bar"><h2>Seguro del edificio</h2><button class="wa" data-f="voto">Enviar el voto de mi depto</button></div>
-  <p class="lead">Qué cubre el seguro del edificio, cuánto cuesta y cuándo vence. La votación sobre la cobertura de cristales está en Decisiones. Acá también se vota si seguimos con el mismo o cambiamos: vota el representante de cada depto (un voto por depto) con el botón verde, y todos ven cómo votó cada uno.</p>
+  <p class="lead">Qué cubre el seguro del edificio, cuánto cuesta y cuándo vence. La votación sobre la cobertura de cristales está en Temas en discusión. Acá también se vota si seguimos con el mismo o cambiamos: vota el representante de cada depto (un voto por depto) con el botón verde, y todos ven cómo votó cada uno.</p>
   <div class="grid">
     <div>
       <div class="info" id="i-Seguro"></div>
@@ -229,11 +227,11 @@ const ADM=()=>[['Mabel (1A)',infoVal('Contacto','WhatsApp de Mabel')],['Facundo 
 const fmt=s=>{const i=toISO(s);if(!i)return s;const [y,m,d]=i.split('-');return d+'/'+m+'/'+y};
 
 /* ---------- vistas ---------- */
-const VIEWS=['vecinos','decisiones','llaves','parrilla','ascensores','reuniones','mensajes','seguimiento','limpieza','formularios','seguro'];
+const VIEWS=['vecinos','llaves','parrilla','ascensores','reuniones','mensajes','seguimiento','limpieza','formularios','seguro'];
 function route(){let h=location.hash.slice(1);if(!VIEWS.includes(h))h='vecinos';
   document.querySelectorAll('section.v').forEach(s=>s.classList.toggle('on',s.id==='v-'+h));
   document.querySelectorAll('#nav a').forEach(a=>a.classList.toggle('on',a.getAttribute('href')==='#'+h))}
-addEventListener('hashchange',route);route();
+addEventListener('hashchange',route);if(location.hash==='#decisiones')location.hash='#seguimiento';route();
 
 const tagCls=t=>/encerrad|Abierto|Pendiente|Reclamo|Pedido/i.test(t)?'red':/Resuelto|Realizada|Entregad|Listo/i.test(t)?'ok':/Próxima|En curso/i.test(t)?'wa2':'';
 const card=(h,sub,tags,body,grp)=>`<article class="card"><div class="ch"><h3>${esc(h)}</h3>${tags.filter(Boolean).map(t=>`<span class="tag ${tagCls(t)}">${esc(t)}</span>`).join('')}</div>${sub?`<p class="sub">${esc(sub)}</p>`:''}${body.filter(x=>x[1]).map(([l,v])=>`<p>${l?`<b>${esc(l)}:</b> `:''}${l==='Link'&&/^https:\/\//.test(v)?`<a href="${esc(v)}" target="_blank" rel="noopener">Abrir</a>`:esc(v)}</p>`).join('')}${grp?`<div class="acts"><button class="sm wa" data-g="${esc(grp)}">Avisar al grupo</button></div>`:''}</article>`;
@@ -276,7 +274,7 @@ function renderAll(){
   put('l-Mensajes y temas',(D['Mensajes y temas']||[]).slice().sort((a,b)=>sortD(a,b,'Fecha')).map(r=>card(r['Quién (nombre y depto)']||'Vecino',fmt(r.Fecha),[r.Tipo],[['',r.Mensaje]])).join('')||empty('Todavía no hay mensajes.'));
 
   /* seguimiento */
-  put('l-Seguimiento',(D.Seguimiento||[]).slice().sort((a,b)=>(/resuelto/i.test(a.Estado)-/resuelto/i.test(b.Estado))||sortD(a,b,'Desde')).map(r=>card(r.Tema,[r.Desde?'Desde '+fmt(r.Desde):'',r['Quién lo sigue']?'lo sigue '+r['Quién lo sigue']:''].filter(Boolean).join(' · '),[r.Estado,r.Depto],[['',r['Detalle y novedades']],['Link',r.Link]])).join('')||empty('No hay temas abiertos.'));
+  put('l-Seguimiento',(D.Seguimiento||[]).slice().sort((a,b)=>(/resuelto/i.test(a.Estado)-/resuelto/i.test(b.Estado))||sortD(a,b,'Desde')).map(r=>card(r.Tema,[r.Desde?'Desde '+fmt(r.Desde):'',r['Quién lo sigue']?'lo sigue '+r['Quién lo sigue']:''].filter(Boolean).join(' · '),[r.Estado,r.Depto],[['',r['Detalle y novedades']],['Link',r.Link]])).join('')||empty('No hay otros temas por ahora.'));
 
   /* limpieza */
   put('i-Limpieza',dl('Servicio de limpieza',info('Limpieza')));
@@ -292,7 +290,7 @@ function renderAll(){
       return `<article class="card"><div class="ch"><h3>${esc(q)}</h3><span class="tag">Votaron ${new Set(l.map(v=>v.Depto)).size} de 12</span></div>`+Object.entries(by).sort((a,b)=>b[1].length-a[1].length).map(([o,x],i)=>`<div class="vbar s${Math.min(i,2)}"><div><span>${esc(o)}</span><span>${x.length}</span></div><span class="t"><i style="width:${Math.round(x.length*100/l.length)}%"></i></span><p class="em" style="font-size:14px">${x.map(v=>esc(v.Depto)+(v.Comentario?' ('+esc(v.Comentario)+')':'')).join(', ')}</p></div>`).join('')+'</article>'}).join('')};
   const dc=r=>`<article class="card"><div class="ch"><h3>${esc(r.Tema)}</h3>${[r.Estado,r['Sección']].filter(Boolean).map(t=>`<span class="tag ${/abierta/i.test(t)?'wa2':/cerrada|decidid/i.test(t)?'ok':''}">${esc(t)}</span>`).join('')}</div>${r.Cierra?`<p class="sub">Cierra el ${esc(fmt(r.Cierra))}</p>`:''}<p>${esc(r.Pregunta)}</p>${r.Opciones?`<p><b>Opciones:</b>\n${esc(r.Opciones)}</p>`:''}${r.Resultado?`<p><b>Resultado:</b> ${esc(r.Resultado)}</p>`:''}<div class="acts">${/^https:\/\//.test(r['Link para votar'])&&!/cerrada|decidid/i.test(r.Estado)?`<a class="btn pri sm" href="${esc(r['Link para votar'])}" target="_blank" rel="noopener">Votar en el formulario</a>`:''}${/abierta/i.test(r.Estado)?`<button class="sm wa" data-g="${esc('Para votar: '+r.Tema+(r.Cierra?' (cierra el '+fmt(r.Cierra)+')':'')+'.\n'+r.Pregunta+'\nVotá acá: '+(r['Link para votar']||'')+'\nUn formulario por depto.')}">Avisar al grupo</button>`:''}</div></article>`;
   const decs=(D.Decisiones||[]).slice().sort((a,b)=>(/abierta/i.test(b.Estado)-/abierta/i.test(a.Estado))||sortD(a,b,'Cierra'));
-  put('l-Decisiones',decs.map(dc).join('')||empty('No hay temas para decidir.'));
+  put('l-Decisiones',decs.map(dc).join('')||empty('No hay votaciones abiertas.'));
   const vh=votesHTML();put('l-votos',vh?'<h3 style="font-size:23px;margin:22px 0 10px">Cómo votó cada depto</h3><div class="cards">'+vh+'</div>':'');
 
   /* seguro */
