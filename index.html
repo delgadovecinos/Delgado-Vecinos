@@ -33,7 +33,7 @@ section.v{display:none}section.v.on{display:block}
 .bar h2{font-size:clamp(28px,4vw,38px)}
 .lead{color:var(--mut);margin:0 0 16px;max-width:70ch}
 .note{background:var(--sun);color:#2a1d00;padding:10px 16px;font-weight:500;text-align:center}
-.note[hidden]{display:none}
+.note[hidden],[hidden]{display:none!important}
 .grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px;align-items:start}
 @media(max-width:820px){.grid{grid-template-columns:minmax(0,1fr)}}
 .scene{background:light-dark(#fde9b8,#1e2433);border-radius:18px;padding:26px 16px 0;overflow:hidden}
@@ -87,7 +87,7 @@ footer{max-width:1240px;margin:auto;padding:0 16px 40px;color:var(--mut);font-si
 </head>
 <body>
 <header>
-  <div class="top"><h1>Delgado Vecinos</h1><p>Consorcio Delgado 1117 · Torre A (pisos 1 a 7) y Torre B (pisos 1 a 5)</p></div>
+  <div class="top"><a id="grp" class="btn wa sm" style="float:right" hidden target="_blank" rel="noopener">Grupo de WhatsApp</a><h1>Delgado Vecinos</h1><p>Consorcio Delgado 1117 · Torre A (pisos 1 a 7) y Torre B (pisos 1 a 5)</p></div>
   <nav id="nav">
     <a href="#vecinos">Inicio</a><a href="#parrilla">Parrilla</a><a href="#llaves">Llaves y accesos</a><a href="#ascensores">Ascensores</a><a href="#decisiones">Decisiones</a><a href="#reuniones">Reuniones</a><a href="#mensajes">Mensajes</a><a href="#seguimiento">Temas en discusión</a><a href="#limpieza">Limpieza</a><a href="#formularios">Formularios</a><a href="#seguro">Seguro</a>
   </nav>
@@ -243,6 +243,7 @@ const dl=(title,rows)=>`<h3>${esc(title)}</h3>${rows.length?`<dl>${rows.map(r=>`
 const sortD=(a,b,k)=>toISO(b[k]).localeCompare(toISO(a[k]));
 
 function renderAll(){
+  {const g=infoVal('Contacto','Link de invitación');const a=$('#grp');if(/^https:\/\/chat\.whatsapp\.com\//.test(g)){a.href=g;a.hidden=false}else a.hidden=true}
   /* departamentos */
   const deps=D.Departamentos||[];const by=Object.fromEntries(deps.map(r=>[String(r.Depto).toUpperCase(),r]));
   const has=u=>by[u]&&by[u].Representante;
