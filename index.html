@@ -105,7 +105,7 @@ footer{max-width:1240px;margin:auto;padding:0 16px 40px;color:var(--mut);font-si
       <div class="info"><h3>Cómo funciona</h3>
         <p>1. Este link se abre directo, sin crear cuenta ni contraseña.</p>
         <p>2. Cada departamento designa <b>un representante</b>.</p>
-        <p>3. Para reservar la parrilla, avisar un problema, dejar un mensaje o votar, tocá el botón verde: se abre WhatsApp con el mensaje ya escrito para Mabel (1A) o Facundo (1B), que lo cargan.</p>
+        <p>3. Para reservar la parrilla, avisar un problema, dejar un mensaje o votar, tocá el botón verde: se abre WhatsApp con el mensaje ya escrito para Mabel (1A), Facundo (1B) o Miguel (5A), que lo cargan.</p>
         <p>4. En las votaciones vota el representante: <b>un voto por departamento</b>.</p>
         <div class="acts"><button class="wa" data-f="registro">Registrar mi depto por WhatsApp</button></div>
       </div>
@@ -116,7 +116,7 @@ footer{max-width:1240px;margin:auto;padding:0 16px 40px;color:var(--mut);font-si
 
 <section class="v" id="v-parrilla">
   <div class="bar"><h2>Parrilla</h2><button class="wa" data-f="reserva">Pedir reserva</button></div>
-  <p class="lead">Para ver qué días está ocupada la parrilla y pedir un turno. Tocá "Pedir reserva", elegí el día y el turno (mediodía o noche) y se abre WhatsApp con el pedido escrito. Si ese turno ya está tomado, la página te avisa antes. Cuando Mabel o Facundo lo confirman, aparece en la lista.</p>
+  <p class="lead">Para ver qué días está ocupada la parrilla y pedir un turno. Tocá "Pedir reserva", elegí el día y el turno (mediodía o noche) y se abre WhatsApp con el pedido escrito. Si ese turno ya está tomado, la página te avisa antes. Cuando Mabel, Facundo o Miguel lo confirman, aparece en la lista.</p>
   <div class="info" id="i-Parrilla"></div>
   <h3 style="font-size:23px;margin:0 0 10px">Próximas reservas</h3>
   <div class="cards" id="l-Parrilla"></div>
@@ -150,7 +150,7 @@ footer{max-width:1240px;margin:auto;padding:0 16px 40px;color:var(--mut);font-si
 
 <section class="v" id="v-mensajes">
   <div class="bar"><h2>Mensajes y temas a conversar</h2><button class="wa" data-f="mensaje">Dejar un mensaje</button></div>
-  <p class="lead">Avisos, consultas y temas para charlar entre vecinos. Para dejar un mensaje tocá el botón verde: le llega a Mabel o Facundo por WhatsApp y lo publican acá.</p>
+  <p class="lead">Avisos, consultas y temas para charlar entre vecinos. Para dejar un mensaje tocá el botón verde: le llega a Mabel, Facundo o Miguel por WhatsApp y lo publican acá.</p>
   <div class="cards one" id="l-Mensajes y temas"></div>
 </section>
 
@@ -190,7 +190,7 @@ footer{max-width:1240px;margin:auto;padding:0 16px 40px;color:var(--mut);font-si
   </div>
 </section>
 </main>
-<footer>Los datos los actualizan Mabel (1A) y Facundo (1B). <a id="adm" href="#">Planilla de datos</a> (solo para ellos).</footer>
+<footer>Los datos los actualizan Mabel (1A), Facundo (1B) y Miguel (5A). <a id="adm" href="#">Planilla de datos</a> (solo para administradores).</footer>
 
 <div class="ov" id="ov"><form class="dlg" id="frm" novalidate></form></div>
 
@@ -225,7 +225,7 @@ const infoVal=(sec,start)=>(D.Info||[]).find(r=>r['Sección']===sec&&r.Dato.star
 const num=s=>String(s||'').replace(/\D/g,'');
 const wa=(n,text)=>'https://wa.me/'+(n?num(n):'')+'?text='+encodeURIComponent(text);
 const go=url=>{const a=document.createElement('a');a.href=url;a.target='_blank';a.rel='noopener';document.body.appendChild(a);a.click();a.remove()};
-const ADM=()=>[['Mabel (1A)',infoVal('Contacto','WhatsApp de Mabel')],['Facundo (1B)',infoVal('Contacto','WhatsApp de Facundo')]];
+const ADM=()=>[['Mabel (1A)',infoVal('Contacto','WhatsApp de Mabel')],['Facundo (1B)',infoVal('Contacto','WhatsApp de Facundo')],['Miguel (5A)',infoVal('Contacto','WhatsApp de Miguel')]];
 const fmt=s=>{const i=toISO(s);if(!i)return s;const [y,m,d]=i.split('-');return d+'/'+m+'/'+y};
 
 /* ---------- vistas ---------- */
