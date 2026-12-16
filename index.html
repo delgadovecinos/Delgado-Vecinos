@@ -88,7 +88,7 @@ footer{max-width:1240px;margin:auto;padding:0 16px 40px;color:var(--mut);font-si
 </head>
 <body>
 <header>
-  <div class="top"><a id="grp" class="btn wa sm" style="float:right" hidden target="_blank" rel="noopener">Grupo de WhatsApp</a><h1>Delgado Vecinos</h1><p>Consorcio Delgado 1117 · Torre A (pisos 1 a 7) y Torre B (pisos 1 a 5)</p></div>
+  <div class="top"><a id="grp" class="btn wa sm" style="float:right" hidden target="_blank" rel="noopener">Grupo de WhatsApp</a><h1>Delgado Vecinos</h1><p>Consorcio Delgado 1117 · Torre A (pisos 1 a 7) y Torre B (pisos 1 a 6)</p></div>
   <nav id="nav">
     <a href="#vecinos">Inicio</a><a href="#avisos">Avisos</a><a href="#parrilla">Parrilla</a><a href="#llaves">Llaves y accesos</a><a href="#ascensores">Ascensores</a><a href="#reuniones">Reuniones</a><a href="#mensajes">Mensajes</a><a href="#seguimiento">Temas en discusión</a><a href="#limpieza">Limpieza</a><a href="#formularios">Formularios</a>
   </nav>
@@ -144,8 +144,9 @@ footer{max-width:1240px;margin:auto;padding:0 16px 40px;color:var(--mut);font-si
 </section>
 
 <section class="v" id="v-reuniones">
-  <div class="bar"><h2>Reuniones</h2><button class="wa" data-f="reunion">Proponer reunión o tema</button></div>
-  <p class="lead">Fechas de las reuniones de vecinos, los temas que se van a tratar y lo que se decidió en cada una (el acta). Si querés proponer una reunión o un tema, tocá el botón verde.</p>
+  <div class="bar"><h2>Reuniones</h2><button class="wa" data-f="reunion">Proponer reunión y fechas</button></div>
+  <p class="lead">Para armar una reunión, tocá el botón verde, contá el tema y proponé hasta 3 fechas. Después cada depto vota la fecha que le queda mejor con "Votar fecha" (un voto por depto, se puede cambiar). Abajo están las reuniones confirmadas, los temas y lo que se decidió en cada una (el acta).</p>
+  <div id="l-props"></div>
   <div class="cards" id="l-Reuniones"></div>
 </section>
 
@@ -199,7 +200,7 @@ footer{max-width:1240px;margin:auto;padding:0 16px 40px;color:var(--mut);font-si
 const SHEET='18kvnhA1RRG35bVa1G3tlyS6CdByCezLwBgQd30AUv84';
 const $=s=>document.querySelector(s);
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const ORDER=[];for(let n=1;n<=7;n++){ORDER.push(n+'A');if(n<=5)ORDER.push(n+'B')}
+const ORDER=[];for(let n=1;n<=7;n++){ORDER.push(n+'A');if(n<=6)ORDER.push(n+'B')}
 const pad=n=>String(n).padStart(2,'0');
 const VOPT=['Seguir con el mismo','Cambiar de seguro','Necesito más información'];
 $('#adm').href='https://docs.google.com/spreadsheets/d/'+SHEET+'/edit';
@@ -249,8 +250,8 @@ function renderAll(){
   const deps=D.Departamentos||[];const by=Object.fromEntries(deps.map(r=>[String(r.Depto).toUpperCase(),r]));
   const has=u=>by[u]&&by[u].Representante;
   const win=u=>`<a class="win${has(u)?' lit':''}" href="#u-${u}"><b>${u}</b><small>${has(u)?'registrado':'libre'}</small></a>`;
-  $('#bld').innerHTML=`<div class="tw"><div class="nm">Torre A</div>${[7,6,5,4,3,2,1].map(n=>win(n+'A')).join('')}</div><div class="tw b"><div class="nm">Torre B</div>${[5,4,3,2,1].map(n=>win(n+'B')).join('')}</div>`;
-  $('#vstat').innerHTML=`<div><b>${ORDER.filter(has).length} de 12</b>departamentos registrados</div>`;
+  $('#bld').innerHTML=`<div class="tw"><div class="nm">Torre A</div>${[7,6,5,4,3,2,1].map(n=>win(n+'A')).join('')}</div><div class="tw b"><div class="nm">Torre B</div>${[6,5,4,3,2,1].map(n=>win(n+'B')).join('')}</div>`;
+  $('#vstat').innerHTML=`<div><b>${ORDER.filter(has).length} de ${ORDER.length}</b>departamentos registrados</div>`;
   $('#units').innerHTML=ORDER.map(u=>{const r=by[u];return `<div class="unit" id="u-${u}"><b>${u}</b><div>${has(u)?`<strong>${esc(r.Representante)}</strong> <span class="em">· representante</span>${people(r,'Vive').length?`<br><span class="em">Viven: ${people(r,'Vive').map(esc).join(', ')}</span>`:''}${people(r,'Visita').length?`<br><span class="em">Visitas frecuentes: ${people(r,'Visita').map(esc).join(', ')}</span>`:''}`:'<span class="em">Sin representante todavía</span>'}</div></div>`}).join('');
 
   /* avisos de la desarrolladora */
@@ -281,6 +282,11 @@ function renderAll(){
   $('#astat').innerHTML=`<div><b>${last.filter(r=>/encerrad/i.test(r['Qué pasó'])).length}</b>veces con gente encerrada en el último año</div><div><b>${last.length}</b>incidentes en el último año</div><div><b>${as.filter(r=>/abierto/i.test(r.Estado)).length}</b>sin resolver</div>`;
   put('l-Ascensores',as.map(r=>card(r['Qué pasó']||'Incidente',[fmt(r.Fecha),r.Hora,r.Ascensor].filter(Boolean).join(' · '),[r.Estado],[['Encerrados',r['Quiénes quedaron encerrados / cuánto tiempo']],['Detalle',r.Detalle],['Resolución',r['Cómo se resolvió']],['Avisó',r['Avisó']]],`Ascensor: ${r['Qué pasó']||'incidente'} en ${r.Ascensor||'el ascensor'} el ${fmt(r.Fecha)}${r.Hora?' a las '+r.Hora:''}. Estado: ${r.Estado||'abierto'}.`)).join('')||empty('Todavía no hay incidentes registrados.'));
 
+  /* reuniones: propuestas con fechas y votos */
+  {const vs=D['Votos de fecha']||[];const ps=(D['Propuestas de reunión']||[]).filter(r=>r.ID&&!/cerrad|confirmad/i.test(r.Estado||''));
+   put('l-props',ps.length?'<h3 style="font-size:23px;margin:0 0 10px">Fechas propuestas: votá la que te queda mejor</h3><div class="cards">'+ps.slice().reverse().map(p=>{const ops=['Opción 1','Opción 2','Opción 3'].map(k=>p[k]).filter(Boolean);const my=vs.filter(v=>v.ID===p.ID);const tot=my.length;
+     return `<article class="card"><div class="ch"><h3>${esc(p.Tema)}</h3><span class="tag wa2">Votando</span></div><p class="sub">Propone: ${esc(p.Propone||'')}</p>${ops.map((o,i)=>{const vv=my.filter(v=>v['Opción']===o);const n=vv.length,pc=tot?Math.round(n*100/tot):0;return `<div class="vbar s${i}"><div><span>${esc(o)}</span><span>${n} ${n===1?'depto':'deptos'}</span></div><span class="t"><i style="width:${pc}%"></i></span>${n?`<p class="em" style="margin:2px 0 0">${vv.map(v=>esc(v.Depto)).join(', ')}</p>`:''}</div>`}).join('')}<p class="em">Votaron ${tot} de ${ORDER.length} departamentos.</p><div class="acts"><button class="wa" data-vf="${esc(p.ID)}">Votar fecha</button></div></article>`}).join('')+'</div>':'');}
+
   /* reuniones */
   put('l-Reuniones',(D.Reuniones||[]).slice().sort((a,b)=>sortD(a,b,'Fecha')).map(r=>card(fmt(r.Fecha)+(r.Hora?' · '+r.Hora:''),r.Lugar,[r.Estado],[['Temas',r['Temas a tratar']],['Acta',r['Acta / qué se decidió']]],/realizada|suspend/i.test(r.Estado)?'':`Reunión de vecinos: ${fmt(r.Fecha)}${r.Hora?' a las '+r.Hora:''}${r.Lugar?' en '+r.Lugar:''}.${r['Temas a tratar']?'\nTemas: '+r['Temas a tratar']:''}\nMás info en el portal: ${location.href.split('#')[0]}#reuniones`)).join('')||empty('No hay reuniones cargadas.'));
 
@@ -301,7 +307,7 @@ function renderAll(){
   const votesHTML=()=>{const vs=(D.Votos||[]).filter(v=>v.Voto);if(!vs.length)return '';
     const qk=Object.keys(vs[0]).find(k=>k.startsWith('Pregunta'))||'Pregunta';const qs={};vs.forEach(v=>{(qs[v[qk]||'General']=qs[v[qk]||'General']||[]).push(v)});
     return Object.entries(qs).map(([q,l])=>{const by={};l.forEach(v=>{(by[v.Voto]=by[v.Voto]||[]).push(v)});
-      return `<article class="card"><div class="ch"><h3>${esc(q)}</h3><span class="tag">Votaron ${new Set(l.map(v=>v.Depto)).size} de 12</span></div>`+Object.entries(by).sort((a,b)=>b[1].length-a[1].length).map(([o,x],i)=>`<div class="vbar s${Math.min(i,2)}"><div><span>${esc(o)}</span><span>${x.length}</span></div><span class="t"><i style="width:${Math.round(x.length*100/l.length)}%"></i></span><p class="em" style="font-size:14px">${x.map(v=>esc(v.Depto)+(v.Comentario?' ('+esc(v.Comentario)+')':'')).join(', ')}</p></div>`).join('')+'</article>'}).join('')};
+      return `<article class="card"><div class="ch"><h3>${esc(q)}</h3><span class="tag">Votaron ${new Set(l.map(v=>v.Depto)).size} de ${ORDER.length}</span></div>`+Object.entries(by).sort((a,b)=>b[1].length-a[1].length).map(([o,x],i)=>`<div class="vbar s${Math.min(i,2)}"><div><span>${esc(o)}</span><span>${x.length}</span></div><span class="t"><i style="width:${Math.round(x.length*100/l.length)}%"></i></span><p class="em" style="font-size:14px">${x.map(v=>esc(v.Depto)+(v.Comentario?' ('+esc(v.Comentario)+')':'')).join(', ')}</p></div>`).join('')+'</article>'}).join('')};
   const dc=r=>`<article class="card"><div class="ch"><h3>${esc(r.Tema)}</h3>${[r.Estado,r['Sección']].filter(Boolean).map(t=>`<span class="tag ${/abierta/i.test(t)?'wa2':/cerrada|decidid/i.test(t)?'ok':''}">${esc(t)}</span>`).join('')}</div>${r.Cierra?`<p class="sub">Cierra el ${esc(fmt(r.Cierra))}</p>`:''}<p>${esc(r.Pregunta)}</p>${r.Opciones?`<p><b>Opciones:</b>\n${esc(r.Opciones)}</p>`:''}${r.Resultado?`<p><b>Resultado:</b> ${esc(r.Resultado)}</p>`:''}<div class="acts">${/^https:\/\//.test(r['Link para votar'])&&!/cerrada|decidid/i.test(r.Estado)?`<a class="btn pri sm" href="${esc(r['Link para votar'])}" target="_blank" rel="noopener">Votar en el formulario</a>`:''}${/abierta/i.test(r.Estado)?`<button class="sm wa" data-g="${esc('Para votar: '+r.Tema+(r.Cierra?' (cierra el '+fmt(r.Cierra)+')':'')+'.\n'+r.Pregunta+'\nVotá acá: '+(r['Link para votar']||'')+'\nUn formulario por depto.')}">Avisar al grupo</button>`:''}</div></article>`;
   const decs=(D.Decisiones||[]).slice().sort((a,b)=>(/abierta/i.test(b.Estado)-/abierta/i.test(a.Estado))||sortD(a,b,'Cierra'));
   put('l-Decisiones',decs.map(dc).join('')||empty('No hay votaciones abiertas.'));
@@ -327,7 +333,10 @@ const FORMS={
   llave:{t:'Pedir llave o acceso',f:[{k:'tipo',l:'Qué necesitás',t:'select',o:['Llave','Copia de llave','Control remoto / cochera','Acceso para una visita','Acceso para un trabajador','Mudanza','Otro'],req:1},{k:'para',l:'Para quién y cuándo (día y hora)'},{k:'det',l:'Detalle',t:'textarea'},U,N],
     msg:o=>`Pedido de ${o.tipo.toLowerCase()} para el depto ${o.depto}.${o.para?'\nPara: '+o.para:''}${o.det?'\n'+o.det:''}\n${o.nombre}`},
   opinar:{t:'Opinar sobre un tema',f:[{k:'tema',l:'Tema',req:1},{k:'txt',l:'Tu opinión o propuesta',t:'textarea',req:1},U,N],msg:o=>`Sobre el tema "${o.tema}":\n${o.txt}\n${o.nombre} (${o.depto})`},
-  reunion:{t:'Proponer reunión o tema',f:[{k:'prop',l:'Qué proponés (fecha, tema)',t:'textarea',req:1},U,N],msg:o=>`Propuesta para reunión de vecinos:\n${o.prop}\nPropone: ${o.nombre} (${o.depto})`},
+  reunion:{t:'Proponer reunión y fechas',f:[{k:'prop',l:'Tema de la reunión',t:'textarea',req:1},{k:'d1',l:'Fecha opción 1',t:'date',req:1},{k:'h1',l:'Hora opción 1',t:'time',req:1},{k:'d2',l:'Fecha opción 2 (opcional)',t:'date'},{k:'h2',l:'Hora opción 2',t:'time'},{k:'d3',l:'Fecha opción 3 (opcional)',t:'date'},{k:'h3',l:'Hora opción 3',t:'time'},U,N],
+    prep:o=>{const DS=['domingo','lunes','martes','miércoles','jueves','viernes','sábado'];[1,2,3].forEach(i=>{const d=o['d'+i];if(d){const [y,m,dd]=d.split('-');const w=DS[new Date(+y,+m-1,+dd).getDay()];o['op'+i]=w.charAt(0).toUpperCase()+w.slice(1)+' '+dd+'/'+m+(o['h'+i]?' a las '+o['h'+i]:'')}})},
+    msg:o=>''},
+  votofecha:{t:'Votar fecha de reunión',f:[],msg:o=>''},
   mensaje:{t:'Dejar un mensaje',f:[{k:'tipo',l:'Tipo',t:'select',o:['Aviso','Consulta','Tema para la reunión','Algo para seguir'],req:1},{k:'txt',l:'Mensaje',t:'textarea',req:1},U,N],msg:o=>`${o.tipo} para el portal del edificio:\n${o.txt}\n${o.nombre} (${o.depto})`},
   limpieza:{t:'Reclamo de limpieza',f:[{k:'txt',l:'Qué pasó',t:'textarea',req:1},U,N],msg:o=>`Reclamo de limpieza:\n${o.txt}\n${o.nombre} (${o.depto})`},
   voto:{t:'Voto del depto sobre el seguro',f:[U,{k:'voto',l:'¿Qué prefiere el depto?',t:'select',o:VOPT,req:1},{k:'com',l:'Por qué (opcional)',t:'textarea'},{k:'nombre',l:'Representante',req:1}],msg:o=>`Voto del depto ${o.depto} sobre el seguro: ${o.voto}.${o.com?'\nComentario: '+o.com:''}\nRepresentante: ${o.nombre}`}
@@ -340,13 +349,14 @@ const ANN={
   ascensor:o=>`Se registró un incidente en el ascensor ${o.asc} el ${fmt(o.fecha)}${o.hora?' a las '+o.hora:''}: ${o.tipo}.${o.det?'\n'+o.det:''}\nAvisó: ${o.nombre} (${o.depto}).\nSe puede ver en: ${SITE}#ascensores`,
   llave:o=>`Se registró un pedido de ${o.tipo.toLowerCase()} para el depto ${o.depto}.${o.para?'\nPara: '+o.para:''}${o.det?'\n'+o.det:''}\nPidió: ${o.nombre}.\nSe puede ver en: ${SITE}#llaves`,
   opinar:o=>`Opinión sobre "${o.tema}":\n${o.txt}\n${o.nombre} (${o.depto})\nLos temas en discusión se pueden ver en: ${SITE}#seguimiento`,
-  reunion:o=>`Propuesta para la próxima reunión de vecinos:\n${o.prop}\nPropone: ${o.nombre} (${o.depto})\nLas reuniones se pueden ver en: ${SITE}#reuniones`,
+  reunion:o=>`Propuesta de reunión de vecinos: ${o.prop}\nFechas posibles: ${[o.op1,o.op2,o.op3].filter(Boolean).join(' / ')}\nPropone: ${o.nombre} (${o.depto})\nVoten la fecha que les queda mejor (un voto por depto) en: ${SITE}#reuniones`,
+  votofecha:o=>`El depto ${o.depto} votó "${o.opcion}" para la reunión sobre "${o.tema}".\nVoten en: ${SITE}#reuniones`,
   mensaje:o=>`${o.tipo} de ${o.nombre} (${o.depto}):\n${o.txt}\nMás en el portal: ${SITE}#mensajes`,
   limpieza:o=>`Se registró un reclamo de limpieza el ${fmt(today())}:\n${o.txt}\nAvisó: ${o.nombre} (${o.depto}).\nSe puede ver en: ${SITE}#limpieza`,
   voto:o=>`El depto ${o.depto} votó sobre el seguro: ${o.voto}.${o.com?'\nPor qué: '+o.com:''}\n${o.nombre}\nLos votos se pueden ver en: ${SITE}#seguro`
 };
 const ov=$('#ov'),frm=$('#frm');let cur=null;
-function field(f){const id='f_'+f.k;const L=`<label for="${id}">${esc(f.l)}${f.req?' *':''}</label>`;
+function field(f){const id='f_'+f.k;if(f.t==='hidden')return `<input type="hidden" name="${f.k}" value="${esc(f.def())}">`;const L=`<label for="${id}">${esc(f.l)}${f.req?' *':''}</label>`;
   if(f.t==='select')return L+`<select id="${id}" name="${f.k}"><option value="">Elegí…</option>${f.o.map(o=>`<option>${esc(o)}</option>`).join('')}</select>`;
   if(f.t==='textarea')return L+`<textarea id="${id}" name="${f.k}" rows="3"></textarea>`;
   return L+`<input id="${id}" name="${f.k}" type="${f.t||'text'}" value="${f.def?esc(f.def()):''}">`}
@@ -362,6 +372,7 @@ frm.addEventListener('submit',async e=>{e.preventDefault();const o={};const err=
   if(!frm.elements.depto&&!cur.f.length)return;
   for(const f of cur.f){o[f.k]=(frm.elements[f.k].value||'').trim();if(f.req&&!o[f.k]){err.textContent='Completá: '+f.l;return}}
   const c=cur.check&&cur.check(o);if(c){err.textContent=c;return}
+  if(cur.prep)cur.prep(o);
   try{localStorage.setItem('yo',JSON.stringify({depto:o.depto,nombre:o.nombre||o.rep}))}catch{}
   const ok=$('#fok');ok.disabled=true;ok.textContent='Guardando…';
   let r;try{r=await (await fetch(API,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({k:cur.k,o})})).json()}catch(x){r={ok:false,error:'No se pudo guardar. Revisá tu conexión y probá de nuevo.'}}
@@ -373,10 +384,13 @@ frm.addEventListener('submit',async e=>{e.preventDefault();const o={};const err=
   setTimeout(reload,1500)});
 document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||ov.contains(b))return;
   if(b.dataset.f)open(b.dataset.f);
+  if(b.dataset.vf){const p=(D['Propuestas de reunión']||[]).find(r=>r.ID===b.dataset.vf);if(p){const ops=['Opción 1','Opción 2','Opción 3'].map(k=>p[k]).filter(Boolean);
+    FORMS.votofecha.f=[{k:'id',t:'hidden',l:'',def:()=>p.ID},{k:'tema',t:'hidden',l:'',def:()=>p.Tema},{k:'opcion',l:'¿Qué fecha le queda mejor a tu depto?',t:'select',o:ops,req:1},U,N];
+    FORMS.votofecha.t='Votar fecha: '+p.Tema;open('votofecha')}}
   if(b.dataset.g)go(wa('',b.dataset.g))});
 
 /* ---------- carga ---------- */
-const TABS=['Info','Avisos','Inventario de llaves','Decisiones','Votos','Llaves y accesos','Departamentos','Parrilla','Ascensores','Reuniones','Mensajes y temas','Seguimiento','Limpieza','Formularios','Cotizaciones seguro'];
+const TABS=['Info','Avisos','Inventario de llaves','Decisiones','Votos','Llaves y accesos','Departamentos','Parrilla','Ascensores','Reuniones','Propuestas de reunión','Votos de fecha','Mensajes y temas','Seguimiento','Limpieza','Formularios','Cotizaciones seguro'];
 const note=t=>{const n=$('#note');n.textContent=t||'';n.hidden=!t};
 const reload=()=>Promise.allSettled(TABS.map(async k=>{D[k]=await load(k)})).then(r=>{
   const bad=r.filter(x=>x.status==='rejected').length;
