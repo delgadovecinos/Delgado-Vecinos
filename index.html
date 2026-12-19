@@ -138,7 +138,7 @@ footer{max-width:1240px;margin:auto;padding:0 16px 40px;color:var(--mut);font-si
 
 <section class="v" id="v-ascensores">
   <div class="bar"><h2>Ascensores</h2><button class="wa" data-f="ascensor">Avisar un problema</button></div>
-  <p class="lead">Si el ascensor se para, hace ruido o alguien queda encerrado, avisá con el botón verde. Cada caso queda anotado con fecha, hora y cómo se resolvió. Este registro sirve para reclamarle a la empresa de mantenimiento.</p>
+  <p class="lead">Si el ascensor se para, hace ruido o alguien queda encerrado, avisá con el botón verde. Cada caso queda anotado con la fecha, desde qué hora y hasta qué hora, así queda registrado cuánto duró. Este registro sirve para reclamarle a la empresa de mantenimiento.</p>
   <div class="stat" id="astat"></div>
   <div class="cards" id="l-Ascensores"></div>
 </section>
@@ -229,6 +229,10 @@ const go=url=>{const a=document.createElement('a');a.href=url;a.target='_blank';
 const ADM=()=>[['Mabel (1A)',infoVal('Contacto','WhatsApp de Mabel')],['Facundo (1B)',infoVal('Contacto','WhatsApp de Facundo')],['Miguel (6A)',infoVal('Contacto','WhatsApp de Miguel')]];
 const fmt=s=>{const i=toISO(s);if(!i)return s;const [y,m,d]=i.split('-');return d+'/'+m+'/'+y};
 
+/* ---------- duración ---------- */
+const mins=(a,b)=>{const m1=String(a||'').match(/(\d{1,2}):(\d{2})/),m2=String(b||'').match(/(\d{1,2}):(\d{2})/);if(!m1||!m2)return null;let d=(+m2[1]*60+ +m2[2])-(+m1[1]*60+ +m1[2]);if(d<0)d+=1440;return d};
+const durTxt=m=>m==null?'':m<60?m+' min':Math.floor(m/60)+' h'+(m%60?' '+(m%60)+' min':'');
+
 /* ---------- vistas ---------- */
 const VIEWS=['vecinos','avisos','llaves','parrilla','ascensores','reuniones','mensajes','seguimiento','limpieza','formularios'];
 function route(){let h=location.hash.slice(1);if(!VIEWS.includes(h))h='vecinos';
@@ -279,8 +283,8 @@ function renderAll(){
   /* ascensores */
   const as=(D.Ascensores||[]).slice().sort((a,b)=>sortD(a,b,'Fecha'));
   const y=new Date();y.setFullYear(y.getFullYear()-1);const ys=y.getFullYear()+'-'+pad(y.getMonth()+1)+'-'+pad(y.getDate());const last=as.filter(r=>toISO(r.Fecha)>=ys);
-  $('#astat').innerHTML=`<div><b>${last.filter(r=>/encerrad/i.test(r['Qué pasó'])).length}</b>veces con gente encerrada en el último año</div><div><b>${last.length}</b>incidentes en el último año</div><div><b>${as.filter(r=>/abierto/i.test(r.Estado)).length}</b>sin resolver</div>`;
-  put('l-Ascensores',as.map(r=>card(r['Qué pasó']||'Incidente',[fmt(r.Fecha),r.Hora,r.Ascensor].filter(Boolean).join(' · '),[r.Estado],[['Encerrados',r['Quiénes quedaron encerrados / cuánto tiempo']],['Detalle',r.Detalle],['Resolución',r['Cómo se resolvió']],['Avisó',r['Avisó']],['Foto',r.Foto]],`Ascensor: ${r['Qué pasó']||'incidente'} en ${r.Ascensor||'el ascensor'} el ${fmt(r.Fecha)}${r.Hora?' a las '+r.Hora:''}. Estado: ${r.Estado||'abierto'}.`)).join('')||empty('Todavía no hay incidentes registrados.'));
+  $('#astat').innerHTML=`<div><b>${last.filter(r=>/encerrad/i.test(r['Qué pasó'])).length}</b>veces con gente encerrada en el último año</div><div><b>${last.length}</b>incidentes en el último año</div><div><b>${durTxt(last.reduce((t,r)=>t+(mins(r.Hora,r['Hasta (hora)'])||0),0))||'0 min'}</b>con problemas de ascensor en el último año</div>`;
+  put('l-Ascensores',as.map(r=>card(r['Qué pasó']||'Incidente',[fmt(r.Fecha),r.Hora?(r['Hasta (hora)']?r.Hora+' a '+r['Hasta (hora)']:'desde las '+r.Hora):'',r.Ascensor].filter(Boolean).join(' · '),[mins(r.Hora,r['Hasta (hora)'])!=null?'Duró '+durTxt(mins(r.Hora,r['Hasta (hora)'])):''],[['Encerrados',r['Quiénes quedaron encerrados / cuánto tiempo']],['Detalle',r.Detalle],['Cómo se resolvió',r['Cómo se resolvió']],['Avisó',r['Avisó']],['Foto',r.Foto]],`Ascensor: ${r['Qué pasó']||'incidente'} en ${r.Ascensor||'el ascensor'} el ${fmt(r.Fecha)}${r.Hora?' desde las '+r.Hora:''}${r['Hasta (hora)']?' hasta las '+r['Hasta (hora)']+' ('+durTxt(mins(r.Hora,r['Hasta (hora)']))+')':''}.`).replace(/<\/article>$/,r.ID?`<div class="acts"><button class="sm" data-ae="${esc(r.ID)}">Completar o corregir</button></div></article>`:'</article>')).join('')||empty('Todavía no hay incidentes registrados.'));
 
   /* reuniones: propuestas con fechas y votos */
   {const vs=D['Votos de fecha']||[];const ps=(D['Propuestas de reunión']||[]).filter(r=>r.ID&&!/cerrad|confirmad/i.test(r.Estado||''));
@@ -328,7 +332,7 @@ const FORMS={
   reserva:{t:'Pedir reserva de parrilla',f:[{k:'fecha',l:'Fecha',t:'date',req:1},{k:'turno',l:'Turno',t:'select',o:['Mediodía','Noche'],req:1},U,N,{k:'com',l:'Comentario (opcional)',t:'textarea'}],
     check:o=>{const x=(D.Parrilla||[]).find(r=>toISO(r.Fecha)===o.fecha&&String(r.Turno).toLowerCase()===o.turno.toLowerCase());return x?`Ese turno ya está reservado por ${x['Quién reserva']||'otro vecino'} (${x.Depto||''}). Elegí otra fecha o turno.`:''},
     msg:o=>`Hola, quiero reservar la parrilla el ${fmt(o.fecha)}, turno ${o.turno}.\nDepto ${o.depto}, ${o.nombre}.${o.com?'\n'+o.com:''}`},
-  ascensor:{t:'Avisar un problema de ascensor',f:[{k:'fecha',l:'Fecha',t:'date',req:1,def:()=>today()},{k:'hora',l:'Hora',t:'time',def:()=>pad(new Date().getHours())+':'+pad(new Date().getMinutes())},{k:'asc',l:'Ascensor',t:'select',o:['Torre A','Torre B','No sé'],req:1},{k:'tipo',l:'Qué pasó',t:'select',o:['Gente encerrada','Fuera de servicio','Falla / ruido / se traba','Otro'],req:1},{k:'det',l:'Detalle (quiénes, cuánto tiempo, cómo se resolvió)',t:'textarea'},{k:'foto',l:'Foto (opcional): tocá para sacar o elegir una',t:'photo'},U,N],
+  ascensor:{t:'Avisar un problema de ascensor',f:[{k:'fecha',l:'Fecha',t:'date',req:1,def:()=>today()},{k:'hora',l:'Desde qué hora (cuándo empezó)',t:'time',req:1,def:()=>pad(new Date().getHours())+':'+pad(new Date().getMinutes())},{k:'hasta',l:'Hasta qué hora (cuándo volvió a andar o salieron). Si todavía sigue, dejalo vacío',t:'time'},{k:'asc',l:'Ascensor',t:'select',o:['Torre A','Torre B','No sé'],req:1},{k:'tipo',l:'Qué pasó',t:'select',o:['Gente encerrada','Fuera de servicio','Falla / ruido / se traba','Otro'],req:1},{k:'det',l:'Detalle (qué pasó, si quedó gente encerrada)',t:'textarea'},{k:'res',l:'Cómo se resolvió y quién lo arregló',t:'textarea'},{k:'foto',l:'Foto (opcional): tocá para sacar o elegir una',t:'photo'},U,N],
     msg:o=>`Aviso de ascensor ${o.asc}: ${o.tipo}.\nFecha: ${fmt(o.fecha)}${o.hora?' a las '+o.hora:''}\n${o.det}\nAvisa: ${o.nombre} (${o.depto})`},
   llave:{t:'Pedir llave o acceso',f:[{k:'tipo',l:'Qué necesitás',t:'select',o:['Llave','Copia de llave','Control remoto / cochera','Acceso para una visita','Acceso para un trabajador','Mudanza','Otro'],req:1},{k:'para',l:'Para quién y cuándo (día y hora)'},{k:'det',l:'Detalle',t:'textarea'},U,N],
     msg:o=>`Pedido de ${o.tipo.toLowerCase()} para el depto ${o.depto}.${o.para?'\nPara: '+o.para:''}${o.det?'\n'+o.det:''}\n${o.nombre}`},
@@ -346,7 +350,8 @@ const lst=(o,ks)=>ks.map(k=>o[k]).filter(Boolean);
 const ANN={
   registro:o=>{const v=lst(o,['v1','v2','v3','v4','v5','v6']),x=lst(o,['s1','s2','s3']);return `Se registró el depto ${o.depto} en el portal de vecinos.\nRepresentante: ${o.rep}${v.length?'\nViven: '+v.join(', '):''}${x.length?'\nVisitas frecuentes: '+x.join(', '):''}\nSe puede ver en: ${SITE}#vecinos`},
   reserva:o=>`Se pidió la parrilla para el ${fmt(o.fecha)}, turno ${o.turno}: ${o.nombre} (${o.depto}).${o.com?'\n'+o.com:''}\nSe puede ver en: ${SITE}#parrilla`,
-  ascensor:o=>`Se registró un incidente en el ascensor ${o.asc} el ${fmt(o.fecha)}${o.hora?' a las '+o.hora:''}: ${o.tipo}.${o.det?'\n'+o.det:''}\nAvisó: ${o.nombre} (${o.depto}).\nSe puede ver en: ${SITE}#ascensores`,
+  ascedit:o=>`Se actualizó el incidente del ascensor ${o.asc} del ${fmt(o.fecha)}${o.hora?' desde las '+o.hora:''}${o.hasta?' hasta las '+o.hasta+' ('+durTxt(mins(o.hora,o.hasta))+')':''}: ${o.tipo}.${o.res?'\nSe resolvió: '+o.res:''}\nSe puede ver en: ${SITE}#ascensores`,
+  ascensor:o=>`Se registró un incidente en el ascensor ${o.asc} el ${fmt(o.fecha)}${o.hora?' desde las '+o.hora:''}${o.hasta?' hasta las '+o.hasta+' ('+durTxt(mins(o.hora,o.hasta))+')':''}: ${o.tipo}.${o.det?'\n'+o.det:''}${o.res?'\nSe resolvió: '+o.res:''}\nAvisó: ${o.nombre} (${o.depto}).\nSe puede ver en: ${SITE}#ascensores`,
   llave:o=>`Se registró un pedido de ${o.tipo.toLowerCase()} para el depto ${o.depto}.${o.para?'\nPara: '+o.para:''}${o.det?'\n'+o.det:''}\nPidió: ${o.nombre}.\nSe puede ver en: ${SITE}#llaves`,
   opinar:o=>`Opinión sobre "${o.tema}":\n${o.txt}\n${o.nombre} (${o.depto})\nLos temas en discusión se pueden ver en: ${SITE}#seguimiento`,
   reunion:o=>`Propuesta de reunión de vecinos: ${o.prop}\nFechas posibles: ${[o.op1,o.op2,o.op3].filter(Boolean).join(' / ')}\nPropone: ${o.nombre} (${o.depto})\nVoten la fecha que les queda mejor (un voto por depto) en: ${SITE}#reuniones`,
@@ -362,9 +367,10 @@ function field(f){const id='f_'+f.k;if(f.t==='hidden')return `<input type="hidde
   if(f.t==='photo')return L+`<input id="${id}" name="${f.k}" type="file" accept="image/*">`;
   if(f.t==='textarea')return L+`<textarea id="${id}" name="${f.k}" rows="3"></textarea>`;
   return L+`<input id="${id}" name="${f.k}" type="${f.t||'text'}" value="${f.def?esc(f.def()):''}">`}
-function open(k){cur=FORMS[k];cur.k=k;
+function open(k,vals){cur=FORMS[k];cur.k=k;
   frm.innerHTML=`<h2>${esc(cur.t)}</h2>${cur.f.map(field).join('')}<p class="hint">Al tocar Registrar queda guardado en la página. Después podés avisar al grupo de WhatsApp si querés.</p><p class="err" id="ferr"></p><div class="acts"><button type="button" id="fcan">Cancelar</button><button class="wa" type="submit" id="fok">Registrar</button></div>`;
   try{const s=JSON.parse(localStorage.getItem('yo')||'{}');for(const k2 of ['depto','nombre'])if(s[k2]&&frm.elements[k2])frm.elements[k2].value=s[k2]}catch{}
+  if(vals)for(const k2 in vals)if(frm.elements[k2]&&frm.elements[k2].type!=='file'&&vals[k2]!=null)frm.elements[k2].value=vals[k2];
   ov.classList.add('on');setTimeout(()=>frm.querySelector('input,select,textarea')?.focus(),30)}
 const close=()=>ov.classList.remove('on');
 frm.addEventListener('click',e=>{if(e.target.id==='fcan')close()});
@@ -389,6 +395,10 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||
   if(b.dataset.vf){const p=(D['Propuestas de reunión']||[]).find(r=>r.ID===b.dataset.vf);if(p){const ops=['Opción 1','Opción 2','Opción 3'].map(k=>p[k]).filter(Boolean);
     FORMS.votofecha.f=[{k:'id',t:'hidden',l:'',def:()=>p.ID},{k:'tema',t:'hidden',l:'',def:()=>p.Tema},{k:'opcion',l:'¿Qué fecha le queda mejor a tu depto?',t:'select',o:ops,req:1},U,N];
     FORMS.votofecha.t='Votar fecha: '+p.Tema;open('votofecha')}}
+  if(b.dataset.ae){const r=(D.Ascensores||[]).find(x=>x.ID===b.dataset.ae);if(r){const f=FORMS.ascensor.f;
+    FORMS.ascedit={t:'Completar o corregir el incidente',f:[{k:'id',t:'hidden',l:'',def:()=>r.ID},...f.filter(x=>x.k!=='foto'),{k:'foto',l:r.Foto?'Foto (opcional): si elegís una, reemplaza la anterior':'Foto (opcional): tocá para sacar o elegir una',t:'photo'}]};
+    const fe=String(r.Fecha||'').match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})/);
+    open('ascedit',{fecha:fe?fe[3]+'-'+pad(fe[2])+'-'+pad(fe[1]):'',hora:r.Hora||'',hasta:r['Hasta (hora)']||'',asc:r.Ascensor||'',tipo:r['Qué pasó']||'',det:r.Detalle||'',res:r['Cómo se resolvió']||''})}}
   if(b.dataset.g)go(wa('',b.dataset.g))});
 
 /* ---------- carga ---------- */
