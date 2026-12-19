@@ -387,7 +387,7 @@ frm.addEventListener('submit',async e=>{e.preventDefault();const o={};const err=
   ok.disabled=false;ok.textContent='Registrar';
   if(!r||!r.ok){err.textContent=(r&&r.error)||'No se pudo guardar.';return}
   const msg=ANN[cur.k](o);
-  frm.innerHTML=`<h2>Listo, quedó registrado</h2><p>Ya se puede ver en la página (puede tardar un minuto en aparecer).</p><p class="hint">¿Querés avisar al grupo de vecinos? Se abre WhatsApp con el aviso escrito, elegís el grupo y tocás Enviar.</p><div class="acts"><button type="button" id="fcan">Cerrar</button><button class="wa" type="button" id="fgrp">Avisar al grupo</button></div>`;
+  frm.innerHTML=`<h2>Listo, quedó registrado</h2>${r.aviso?`<p class="err">${esc(r.aviso)}</p>`:''}<p>Ya se puede ver en la página (puede tardar un minuto en aparecer).</p><p class="hint">¿Querés avisar al grupo de vecinos? Se abre WhatsApp con el aviso escrito, elegís el grupo y tocás Enviar.</p><div class="acts"><button type="button" id="fcan">Cerrar</button><button class="wa" type="button" id="fgrp">Avisar al grupo</button></div>`;
   $('#fgrp').onclick=()=>{go(wa('',msg));close()};
   setTimeout(reload,1500)});
 document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||ov.contains(b))return;
