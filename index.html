@@ -237,7 +237,7 @@ function route(){let h=location.hash.slice(1);if(!VIEWS.includes(h))h='vecinos';
 addEventListener('hashchange',route);if(location.hash==='#decisiones'||location.hash==='#seguro')location.hash='#seguimiento';route();
 
 const tagCls=t=>/encerrad|Abierto|Pendiente|Reclamo|Pedido/i.test(t)?'red':/Resuelto|Realizada|Entregad|Listo/i.test(t)?'ok':/Próxima|En curso|Vale hasta/i.test(t)?'wa2':'';
-const card=(h,sub,tags,body,grp)=>`<article class="card"><div class="ch"><h3>${esc(h)}</h3>${tags.filter(Boolean).map(t=>`<span class="tag ${tagCls(t)}">${esc(t)}</span>`).join('')}</div>${sub?`<p class="sub">${esc(sub)}</p>`:''}${body.filter(x=>x[1]).map(([l,v])=>`<p>${l?`<b>${esc(l)}:</b> `:''}${l==='Link'&&/^https:\/\//.test(v)?`<a href="${esc(v)}" target="_blank" rel="noopener">Abrir</a>`:esc(v)}</p>`).join('')}${grp?`<div class="acts"><button class="sm wa" data-g="${esc(grp)}">Avisar al grupo</button></div>`:''}</article>`;
+const card=(h,sub,tags,body,grp)=>`<article class="card"><div class="ch"><h3>${esc(h)}</h3>${tags.filter(Boolean).map(t=>`<span class="tag ${tagCls(t)}">${esc(t)}</span>`).join('')}</div>${sub?`<p class="sub">${esc(sub)}</p>`:''}${body.filter(x=>x[1]).map(([l,v])=>`<p>${l?`<b>${esc(l)}:</b> `:''}${(l==='Link'||l==='Foto')&&/^https:\/\//.test(v)?`<a href="${esc(v)}" target="_blank" rel="noopener">${l==='Foto'?'Ver foto':'Abrir'}</a>`:esc(v)}</p>`).join('')}${grp?`<div class="acts"><button class="sm wa" data-g="${esc(grp)}">Avisar al grupo</button></div>`:''}</article>`;
 const empty=t=>`<div class="empty">${esc(t)}</div>`;
 const put=(id,html)=>{const el=document.getElementById(id);if(el)el.innerHTML=html};
 const dl=(title,rows)=>`<h3>${esc(title)}</h3>${rows.length?`<dl>${rows.map(r=>`<dt>${esc(r.Dato)}</dt><dd>${esc(r.Valor)}</dd>`).join('')}</dl>`:'<p class="em">Todavía no se cargó esta información.</p>'}`;
@@ -280,7 +280,7 @@ function renderAll(){
   const as=(D.Ascensores||[]).slice().sort((a,b)=>sortD(a,b,'Fecha'));
   const y=new Date();y.setFullYear(y.getFullYear()-1);const ys=y.getFullYear()+'-'+pad(y.getMonth()+1)+'-'+pad(y.getDate());const last=as.filter(r=>toISO(r.Fecha)>=ys);
   $('#astat').innerHTML=`<div><b>${last.filter(r=>/encerrad/i.test(r['Qué pasó'])).length}</b>veces con gente encerrada en el último año</div><div><b>${last.length}</b>incidentes en el último año</div><div><b>${as.filter(r=>/abierto/i.test(r.Estado)).length}</b>sin resolver</div>`;
-  put('l-Ascensores',as.map(r=>card(r['Qué pasó']||'Incidente',[fmt(r.Fecha),r.Hora,r.Ascensor].filter(Boolean).join(' · '),[r.Estado],[['Encerrados',r['Quiénes quedaron encerrados / cuánto tiempo']],['Detalle',r.Detalle],['Resolución',r['Cómo se resolvió']],['Avisó',r['Avisó']]],`Ascensor: ${r['Qué pasó']||'incidente'} en ${r.Ascensor||'el ascensor'} el ${fmt(r.Fecha)}${r.Hora?' a las '+r.Hora:''}. Estado: ${r.Estado||'abierto'}.`)).join('')||empty('Todavía no hay incidentes registrados.'));
+  put('l-Ascensores',as.map(r=>card(r['Qué pasó']||'Incidente',[fmt(r.Fecha),r.Hora,r.Ascensor].filter(Boolean).join(' · '),[r.Estado],[['Encerrados',r['Quiénes quedaron encerrados / cuánto tiempo']],['Detalle',r.Detalle],['Resolución',r['Cómo se resolvió']],['Avisó',r['Avisó']],['Foto',r.Foto]],`Ascensor: ${r['Qué pasó']||'incidente'} en ${r.Ascensor||'el ascensor'} el ${fmt(r.Fecha)}${r.Hora?' a las '+r.Hora:''}. Estado: ${r.Estado||'abierto'}.`)).join('')||empty('Todavía no hay incidentes registrados.'));
 
   /* reuniones: propuestas con fechas y votos */
   {const vs=D['Votos de fecha']||[];const ps=(D['Propuestas de reunión']||[]).filter(r=>r.ID&&!/cerrad|confirmad/i.test(r.Estado||''));
@@ -328,7 +328,7 @@ const FORMS={
   reserva:{t:'Pedir reserva de parrilla',f:[{k:'fecha',l:'Fecha',t:'date',req:1},{k:'turno',l:'Turno',t:'select',o:['Mediodía','Noche'],req:1},U,N,{k:'com',l:'Comentario (opcional)',t:'textarea'}],
     check:o=>{const x=(D.Parrilla||[]).find(r=>toISO(r.Fecha)===o.fecha&&String(r.Turno).toLowerCase()===o.turno.toLowerCase());return x?`Ese turno ya está reservado por ${x['Quién reserva']||'otro vecino'} (${x.Depto||''}). Elegí otra fecha o turno.`:''},
     msg:o=>`Hola, quiero reservar la parrilla el ${fmt(o.fecha)}, turno ${o.turno}.\nDepto ${o.depto}, ${o.nombre}.${o.com?'\n'+o.com:''}`},
-  ascensor:{t:'Avisar un problema de ascensor',f:[{k:'fecha',l:'Fecha',t:'date',req:1,def:()=>today()},{k:'hora',l:'Hora',t:'time',def:()=>pad(new Date().getHours())+':'+pad(new Date().getMinutes())},{k:'asc',l:'Ascensor',t:'select',o:['Torre A','Torre B','No sé'],req:1},{k:'tipo',l:'Qué pasó',t:'select',o:['Gente encerrada','Fuera de servicio','Falla / ruido / se traba','Otro'],req:1},{k:'det',l:'Detalle (quiénes, cuánto tiempo, cómo se resolvió)',t:'textarea'},U,N],
+  ascensor:{t:'Avisar un problema de ascensor',f:[{k:'fecha',l:'Fecha',t:'date',req:1,def:()=>today()},{k:'hora',l:'Hora',t:'time',def:()=>pad(new Date().getHours())+':'+pad(new Date().getMinutes())},{k:'asc',l:'Ascensor',t:'select',o:['Torre A','Torre B','No sé'],req:1},{k:'tipo',l:'Qué pasó',t:'select',o:['Gente encerrada','Fuera de servicio','Falla / ruido / se traba','Otro'],req:1},{k:'det',l:'Detalle (quiénes, cuánto tiempo, cómo se resolvió)',t:'textarea'},{k:'foto',l:'Foto (opcional): tocá para sacar o elegir una',t:'photo'},U,N],
     msg:o=>`Aviso de ascensor ${o.asc}: ${o.tipo}.\nFecha: ${fmt(o.fecha)}${o.hora?' a las '+o.hora:''}\n${o.det}\nAvisa: ${o.nombre} (${o.depto})`},
   llave:{t:'Pedir llave o acceso',f:[{k:'tipo',l:'Qué necesitás',t:'select',o:['Llave','Copia de llave','Control remoto / cochera','Acceso para una visita','Acceso para un trabajador','Mudanza','Otro'],req:1},{k:'para',l:'Para quién y cuándo (día y hora)'},{k:'det',l:'Detalle',t:'textarea'},U,N],
     msg:o=>`Pedido de ${o.tipo.toLowerCase()} para el depto ${o.depto}.${o.para?'\nPara: '+o.para:''}${o.det?'\n'+o.det:''}\n${o.nombre}`},
@@ -355,9 +355,11 @@ const ANN={
   limpieza:o=>`Se registró un reclamo de limpieza el ${fmt(today())}:\n${o.txt}\nAvisó: ${o.nombre} (${o.depto}).\nSe puede ver en: ${SITE}#limpieza`,
   voto:o=>`El depto ${o.depto} votó sobre el seguro: ${o.voto}.${o.com?'\nPor qué: '+o.com:''}\n${o.nombre}\nLos votos se pueden ver en: ${SITE}#seguro`
 };
+const shrink=file=>new Promise((res,rej)=>{const img=new Image();img.onload=()=>{const k=Math.min(1,1280/Math.max(img.width,img.height));const c=document.createElement('canvas');c.width=Math.round(img.width*k);c.height=Math.round(img.height*k);c.getContext('2d').drawImage(img,0,0,c.width,c.height);URL.revokeObjectURL(img.src);res(c.toDataURL('image/jpeg',0.75).split(',')[1])};img.onerror=rej;img.src=URL.createObjectURL(file)});
 const ov=$('#ov'),frm=$('#frm');let cur=null;
 function field(f){const id='f_'+f.k;if(f.t==='hidden')return `<input type="hidden" name="${f.k}" value="${esc(f.def())}">`;const L=`<label for="${id}">${esc(f.l)}${f.req?' *':''}</label>`;
   if(f.t==='select')return L+`<select id="${id}" name="${f.k}"><option value="">Elegí…</option>${f.o.map(o=>`<option>${esc(o)}</option>`).join('')}</select>`;
+  if(f.t==='photo')return L+`<input id="${id}" name="${f.k}" type="file" accept="image/*">`;
   if(f.t==='textarea')return L+`<textarea id="${id}" name="${f.k}" rows="3"></textarea>`;
   return L+`<input id="${id}" name="${f.k}" type="${f.t||'text'}" value="${f.def?esc(f.def()):''}">`}
 function open(k){cur=FORMS[k];cur.k=k;
@@ -370,11 +372,11 @@ ov.addEventListener('click',e=>{if(e.target===ov)close()});
 addEventListener('keydown',e=>{if(e.key==='Escape')close()});
 frm.addEventListener('submit',async e=>{e.preventDefault();const o={};const err=$('#ferr');err.textContent='';
   if(!frm.elements.depto&&!cur.f.length)return;
-  for(const f of cur.f){o[f.k]=(frm.elements[f.k].value||'').trim();if(f.req&&!o[f.k]){err.textContent='Completá: '+f.l;return}}
+  for(const f of cur.f){if(f.t==='photo'){const fl=frm.elements[f.k].files[0];try{o[f.k]=fl?await shrink(fl):''}catch(x){err.textContent='No se pudo leer la foto. Probá con otra.';return}continue}o[f.k]=(frm.elements[f.k].value||'').trim();if(f.req&&!o[f.k]){err.textContent='Completá: '+f.l;return}}
   const c=cur.check&&cur.check(o);if(c){err.textContent=c;return}
   if(cur.prep)cur.prep(o);
   try{localStorage.setItem('yo',JSON.stringify({depto:o.depto,nombre:o.nombre||o.rep}))}catch{}
-  const ok=$('#fok');ok.disabled=true;ok.textContent='Guardando…';
+  const ok=$('#fok');ok.disabled=true;ok.textContent=o.foto?'Subiendo la foto…':'Guardando…';
   let r;try{r=await (await fetch(API,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({k:cur.k,o})})).json()}catch(x){r={ok:false,error:'No se pudo guardar. Revisá tu conexión y probá de nuevo.'}}
   ok.disabled=false;ok.textContent='Registrar';
   if(!r||!r.ok){err.textContent=(r&&r.error)||'No se pudo guardar.';return}
